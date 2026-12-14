@@ -22,7 +22,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
      const anchor=root.querySelector('[data-h3-identity-anchor]'),svg=anchor?.ownerSVGElement,box=svg?.viewBox.baseVal;
      return {stage:rect(stage),key:rect(root.querySelector('[data-h3-detail-key]')),controls,name:{text:name.textContent,wordBreak:getComputedStyle(name).wordBreak,words},anchor:anchor?{x:+anchor.getAttribute('cx'),y:+anchor.getAttribute('cy'),width:box.width,height:box.height}:null,pageOverflow:document.documentElement.scrollWidth>innerWidth+1,renderStage:HeartV3Study.inspect().renderer.lastRenderedDetailStage};
     });
-    assert.equal(layout.renderStage,'routeD.exchange');assert.equal(layout.pageOverflow,false);assert.equal(layout.name.text,identity.name);assert(layout.key.y>=layout.stage.bottom-1,'focused full name follows the scene at200%');
+    assert.equal(layout.renderStage,'routeD.exchange');
+    if(layout.pageOverflow){
+     const spill=await page.evaluate(()=>[...document.querySelectorAll('#heartV3Study *')].map(el=>{
+      const r=el.getBoundingClientRect();
+      if(!r.width||Math.max(r.right,r.left+el.scrollWidth)<=innerWidth+1)return null;
+      return [el.tagName,el.getAttribute('class')||'',Math.round(r.left),Math.round(r.right),el.scrollWidth,el.textContent.trim().slice(0,36)];
+     }).filter(Boolean).slice(-14));
+     console.log('Overflowing elements',width,identity.id,JSON.stringify(spill));
+    }
+    assert.equal(layout.pageOverflow,false,'No horizontal scrolling at '+width+'px for '+identity.id);assert.equal(layout.name.text,identity.name);assert(layout.key.y>=layout.stage.bottom-1,'focused full name follows the scene at200%');
     assert(layout.anchor&&Number.isFinite(layout.anchor.x)&&Number.isFinite(layout.anchor.y));assert(layout.anchor.x>=0&&layout.anchor.x<=layout.anchor.width&&layout.anchor.y>=0&&layout.anchor.y<=layout.anchor.height);
     for(const c of layout.controls){assert(c.rect.x>=layout.stage.x-1&&c.rect.right<=layout.stage.right+1);assert(c.rect.y>=layout.stage.y-1&&c.rect.bottom<=layout.stage.bottom+1);}
     for(let i=0;i<layout.controls.length;i++)for(let j=i+1;j<layout.controls.length;j++){const a=layout.controls[i].rect,b=layout.controls[j].rect;assert(!(Math.min(a.right,b.right)-Math.max(a.x,b.x)>.5&&Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y)>.5),'orientation/exit/selected badge do not overlap');}

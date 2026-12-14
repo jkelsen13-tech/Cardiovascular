@@ -311,3 +311,19 @@ body.h3-active .wrap {max-width:1370px;padding:10px clamp(10px,1.6vw,20px) 28px}
   #heartV3Study.h3-learning.h3-text-large .heart-scene-tools .h3-touch-lock,
   #heartV3Study.h3-learning.h3-text-large .h3-teaching-figure figcaption span {white-space:normal}
 }
+
+/* Route practice shares the global form styles. Give radio buttons their
+   own width so the answer can wrap alongside the button. */
+#heartV3Study.h3-learning .h3-practice [data-h3-choices] label>input[type=radio] {
+  width:22px;flex:0 0 22px;margin:0;
+}
+#heartV3Study.h3-learning.h3-text-large .h3-phase-tools .h3-phase-buttons {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));
+}
+#heartV3Study.h3-learning.h3-text-large .heart-v3-explorer nav button {flex-basis:9em}
+#heartV3Study.h3-learning.h3-text-large .heart-v3-explorer :is(button,legend,label,.h3-caption) {
+  min-width:0;max-width:100%;overflow-wrap:anywhere;
+}
+#heartV3Study.h3-learning.h3-text-large :is(.h3-detail-key,.h3-detail-key select,.h3-route-selects) {
+  min-width:0;max-width:100%;
+}

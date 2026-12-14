@@ -4,7 +4,7 @@
   "sourceCandidate": "interactive lesson revision based on 7d75ff778c1375661387b53a9ab20527135fbe44",
   "publicationParent": "7d75ff778c1375661387b53a9ab20527135fbe44",
   "runtimeSnapshotAlgorithm": "sha256 of UTF-8 concatenation of sorted path + NUL + decimal bytes + NUL + lowercase sha256 + LF",
-  "runtimeSnapshotSHA256": "4d6b5ce58a5bb1047caf5914708f1aaa0df4c095cd824c33838fcbbd4765b0c1",
+  "runtimeSnapshotSHA256": "4f9c038c1b7bcae222012deb3b68abdcf5fd29fbba6d5634f907a12b0f83c305",
   "sourceLessons": 84,
   "sourceImages": 911,
   "recordings": 120,
@@ -5855,8 +5855,8 @@
       "sha256": "5835ce950d0bf50a744493b44c8efef526c65a85708b7b306bd3c850ee5b8322"
     },
     "heart-study-v3/learning.css": {
-      "bytes": 24159,
-      "sha256": "b5e28b3aab7b2458f3607f9328cb1877609ba9c91b5337e427512fe8ec3ee4d7"
+      "bytes": 24938,
+      "sha256": "d9f6a154060b9062a510bb9032058d6cc16b744bc67d39f6c9f5dd2273cdf1d8"
     },
     "heart-study-v3/learning.js": {
       "bytes": 27499,
