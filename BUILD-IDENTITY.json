@@ -4,7 +4,7 @@
   "sourceCandidate": "interactive lesson revision based on 7d75ff778c1375661387b53a9ab20527135fbe44",
   "publicationParent": "7d75ff778c1375661387b53a9ab20527135fbe44",
   "runtimeSnapshotAlgorithm": "sha256 of UTF-8 concatenation of sorted path + NUL + decimal bytes + NUL + lowercase sha256 + LF",
-  "runtimeSnapshotSHA256": "f73651fd349f5cb5b731013ad882ea214d0fb7e20f0e19e047d7b41513056fc4",
+  "runtimeSnapshotSHA256": "643b450af22f158033741da1b9c18a1073914d9a5e7e0c23ccea0f28f6ae0387",
   "sourceLessons": 84,
   "sourceImages": 911,
   "recordings": 120,
@@ -83,8 +83,8 @@
       "sha256": "8622b9a2bc8e66506d7579ba99e7957a002ab8e5c7a04b7c2cba29cde38838e0"
     },
     "cmt-quiz.html": {
-      "bytes": 519562,
-      "sha256": "4740ccccedf860e66792fcd0e3a695bc30707ba458c3fd3bb85e62f5be32dae2"
+      "bytes": 519750,
+      "sha256": "b5299701e3709500fd8b4d894e38b07c0f029842b865431d1af23fc1b3135cb2"
     },
     "ecg-study/RENDERING-UPSCALING-REVIEW.md": {
       "bytes": 5062,
@@ -1887,8 +1887,8 @@
       "sha256": "e56b44f186786cfcb8dfc13c20256ead9b3973fa16556448e9e7c3bcaecd7f59"
     },
     "index.html": {
-      "bytes": 519562,
-      "sha256": "4740ccccedf860e66792fcd0e3a695bc30707ba458c3fd3bb85e62f5be32dae2"
+      "bytes": 519750,
+      "sha256": "b5299701e3709500fd8b4d894e38b07c0f029842b865431d1af23fc1b3135cb2"
     },
     "lead-placement/assets/ATTRIBUTION.md": {
       "bytes": 6064,
