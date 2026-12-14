@@ -23,10 +23,10 @@
     rv:'Sends blood through the pulmonary valve into the pulmonary trunk and on to the lungs.',
     la:'Receives blood from the lungs through the pulmonary veins. Blood flows onward through the mitral valve.',
     lv:'Ejects blood through the aortic valve to the body. Its thick muscular wall generates systemic pressure.',
-    mitral:'Two leaflets separate the left atrium and ventricle. They meet as ventricular pressure rises.',
-    tricuspid:'The right atrioventricular valve opens toward the right ventricle during filling.',
-    pulmonary:'The outflow valve of the right ventricle. It closes when pulmonary arterial pressure exceeds ventricular pressure.',
-    aortic:'The outflow valve of the left ventricle. It closes when aortic pressure exceeds ventricular pressure.',
+    mitral:'Two leaflets separate the left atrium and ventricle. Follow their cords to the papillary muscles.',
+    tricuspid:'Three leaflets open toward the right ventricle. Cords tether them to the papillary muscles.',
+    pulmonary:'Three pocket-shaped cusps guard the outlet of the right ventricle. They close without supporting cords.',
+    aortic:'Three pocket-shaped cusps guard the outlet of the left ventricle. They close without supporting cords.',
     aorta:'Carries blood from the left ventricle to the systemic arteries. Follow the arch and its branches.',
     pa:'Carries blood from the right ventricle to the lungs. Its branches run toward the right and left lungs.',
     svc:'Returns blood from the head, neck, upper limbs and much of the thorax to the right atrium.',
@@ -356,7 +356,8 @@
       compare.hidden=!valve;
       signalStep.hidden=!electricalMode;
       valveViews.hidden=state.fallback||!valve||!valves.includes(state.selected);
-      supported.hidden=!valve;
+      // These shortcuts open the atrioventricular apparatus in the cutaway.
+      supported.hidden=!valve||!['mitral','tricuspid','chordae','papillary','annuli'].includes(state.selected);
       cue.hidden=detail||electricalMode||key==='flow';
       practice.hidden=!tasks[key];
       begin.textContent=valve?'Practice finding valves':'Practice finding chambers';

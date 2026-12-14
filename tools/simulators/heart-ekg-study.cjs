@@ -122,6 +122,18 @@ const folder=process.env.REVIEW_OUT;
     assert.equal(await q('[data-heart-question] [role=status]').getAttribute('data-correct'),'true');
     await take('heart-chambers');await q('[data-heart-stop]').click();
     await topic('valves');await take('heart-valves');
+    for(const id of ['mitral','tricuspid','pulmonary','aortic']){
+      if(id!=='mitral')await q('[data-h3-inspect-valve="'+id+'"]').click();
+      const line=q('.heart-v3-labels i[data-leaflet="'+id+'"]:not([hidden])');
+      await line.waitFor({state:'visible'});
+      const offset=await line.evaluate(el=>{
+        const style=getComputedStyle(el),box=el.parentNode.getBoundingClientRect();
+        return Math.hypot(parseFloat(style.left)-box.width/2,parseFloat(style.top)+parseFloat(style.height)/2-box.height/2);
+      });
+      assert.ok(offset>12,'Leader lands in the centre of the valve opening for '+id);
+      if(id!=='mitral')await take('heart-valve-'+id);
+    }
+    await q('[data-h3-inspect-valve="mitral"]').click();
     await q('[data-heart-cycle="isovolumetric-contraction"]').click();
     const left=await page.evaluate(()=>HeartV3Study.getState().sample);
     assert.equal(left.leftPhase,'isovolumetric-contraction');

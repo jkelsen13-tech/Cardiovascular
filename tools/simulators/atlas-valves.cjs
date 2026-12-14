@@ -73,6 +73,30 @@ assert.ok(maxGap<1e-5,'Valve seam separated '+maxGap);
 assert.ok(maxAttachment<1e-5,'Valve attachment error '+maxAttachment);
 console.log('Valve seams, leaflet poses and AV cords passed.',{maxGap,maxAttachment});
 
+const labelPoses=new Map();
+heart.setMode('internal');
+for(const id of valves){
+  heart.setInspectionValve(id);
+  for(const phase of ['passive-filling','ejection']){
+    const beat=model.samples.find(s=>s.leftPhase===phase&&s.rightPhase===phase);
+    heart.sync(beat);
+    const current=[];
+    heart.leafletLandmarks(id,(positions,index)=>{
+      const m=leaflets.find(l=>l.geometry.attributes.position===positions);
+      assert.ok(m&&m.visible&&m.userData.id===id,'Leader must point to the inspected leaflet');
+      const {cols,rows}=m.userData.grid,cell=index%((cols+1)*(rows+1));
+      assert.ok(cell>cols&&cell<rows*(cols+1),'Leader must target tissue inside the margin');
+      current.push(new ctx.EcgThree.Vector3().fromBufferAttribute(positions,index).toArray());
+    });
+    assert.equal(current.length,id==='mitral'?12:18);
+    if(labelPoses.has(id))assert.notDeepEqual(current,labelPoses.get(id),'Landmark should follow the moving leaflet');
+    labelPoses.set(id,current);
+  }
+}
+heart.setMode('whole');
+for(const id of valves)heart.leafletLandmarks(id,()=>assert.fail('Unexpected close-up label'));
+console.log('All four valve labels follow the inspected leaflet surfaces in both poses.');
+
 heart.setMode('four-chamber');
 const cuts=[];
 heart.group.traverse(m=>{if(m.visible&&m.userData.kind==='source-derived-cut-face')cuts.push(m);});

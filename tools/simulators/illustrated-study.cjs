@@ -181,12 +181,17 @@ const base=process.env.CARDIO_BASE_URL||'http://127.0.0.1:8765/';
     assert.equal(await q('.ha-picture [data-open=true]').count(),0);
     await click('[data-heart-cycle="ejection"]');
     for(const id of ['aortic','pulmonary'])assert.equal(await part(id).getAttribute('data-open'),'true');
-    await part('pulmonary').press('Enter');
+    for(const [id,hasCords] of [['mitral',true],['aortic',false],['tricuspid',true],['pulmonary',false]]){
+      await part(id).press('Enter');
+      assert.equal(await q('.heart-support').isVisible(),hasCords,'Support controls for '+id);
+      if(!hasCords)assert.match(await q('.heart-name').innerText(),/without supporting cords/i);
+    }
     assert.match(await q('.heart-cycle-cue').innerText(),/right ventricle.*pulmonary trunk/i);
     await click('[data-heart-cycle="passive-filling"]');
     assert.equal(await page.evaluate(()=>HeartV3Study.getState().sample.rightPhase),'passive-filling');
     assert.match(await q('.heart-cycle-cue').innerText(),/higher in the pulmonary trunk/i);
     await click('[data-heart-practice]');await part('mitral').press('Enter');
+    assert.ok(await q('.heart-support').isVisible());
     assert.equal(await feedback.getAttribute('data-correct'),'true');
     await topic('flow');
     const lessonName=id=>q('button[data-heart-topic="'+id+'"]').innerText();

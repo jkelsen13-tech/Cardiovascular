@@ -4,7 +4,7 @@
   "sourceCandidate": "interactive lesson revision based on 7d75ff778c1375661387b53a9ab20527135fbe44",
   "publicationParent": "7d75ff778c1375661387b53a9ab20527135fbe44",
   "runtimeSnapshotAlgorithm": "sha256 of UTF-8 concatenation of sorted path + NUL + decimal bytes + NUL + lowercase sha256 + LF",
-  "runtimeSnapshotSHA256": "643b450af22f158033741da1b9c18a1073914d9a5e7e0c23ccea0f28f6ae0387",
+  "runtimeSnapshotSHA256": "522a25f1f5fc5b48523bd079a26b0f49161206be88e96741355d5e4a54b21d57",
   "sourceLessons": 84,
   "sourceImages": 911,
   "recordings": 120,
@@ -1771,12 +1771,12 @@
       "sha256": "ff8df5850dc75c63044ad9b8ff0649cc2a50f35a28d18239621cf5fac98f6d35"
     },
     "heart-study-v3/renderer.js": {
-      "bytes": 28085,
-      "sha256": "604cef527a4a5a8da5bbd1580b4a4006477fd3a409e8dfba9b4b7fb5577ccb82"
+      "bytes": 29054,
+      "sha256": "d828a310784eea919f98eb7ccc1348d2464a7c1195da5b103f0408581393d308"
     },
     "heart-study-v3/sourced-anatomy.js": {
-      "bytes": 105583,
-      "sha256": "85cd2c2f7c8d06fe420904dc0512495d7a7b6eeb3e0a6e23313e92e63567c1c4"
+      "bytes": 106255,
+      "sha256": "613c9ad20716bb5e9ac122e127322b17e45714eac90807aa419f9f1d53e09b1c"
     },
     "heart-study-v3/tissue-sections.js": {
       "bytes": 14419,
@@ -5855,12 +5855,12 @@
       "sha256": "5835ce950d0bf50a744493b44c8efef526c65a85708b7b306bd3c850ee5b8322"
     },
     "heart-study-v3/learning.css": {
-      "bytes": 22358,
-      "sha256": "3bc6340e84217931419c843e1fab759abe90cfe2a89bfcbbf4b09d55085b70a2"
+      "bytes": 22587,
+      "sha256": "f8171ac6017b9e631a567bad1f64c59dab448118ac6cef6b11b83a3bbae3d3ba"
     },
     "heart-study-v3/learning.js": {
-      "bytes": 26604,
-      "sha256": "a0d7ae3ee794ba7cc018898bc4088224f444d51f4dd58860aa55884e914d97de"
+      "bytes": 26766,
+      "sha256": "00966c63ec15a05668b5b8a3cb151c0517c9f9d19794ba43372196f10837e223"
     },
     "respiratory-study/diagram.js": {
       "bytes": 35976,

@@ -38,6 +38,21 @@
     if(!r){item.button.hidden=item.line.hidden=true;continue;}occupied.push(r);Object.assign(item.button.style,{left:r.x+'px',top:r.y+'px'});const ex=clamp(p.x,r.x,r.x+w),ey=clamp(p.y,r.y,r.y+h),dx=ex-p.x,dy=ey-p.y;item.line.hidden=false;Object.assign(item.line.style,{left:p.x+'px',top:p.y+'px',width:Math.hypot(dx,dy)+'px',height:(chosen?leaderWidth+1:leaderWidth)+'px',background:active?'#dfb8ff':'#a3a6bb',transform:'rotate('+Math.atan2(dy,dx)+'rad)'});
    }
   }
+  // Keep the button in the same margin while the valve opens and closes.
+  // Aim at the leaflet nearest that margin, clear of the centre of the lumen.
+  const projectedLeaflet=new T.Vector3();
+  function leafletEndpoint(id,box,ex,ey){
+    if(!anatomy.leafletLandmarks)return null;
+    let closest=Infinity,point=null;
+    anatomy.leafletLandmarks(id,(positions,index)=>{
+      const v=projectedLeaflet.fromBufferAttribute(positions,index).project(camera);
+      if(Math.abs(v.z)>1||Math.abs(v.x)>1||Math.abs(v.y)>1)return;
+      const x=(v.x*.5+.5)*box.width,y=(.5-v.y*.5)*box.height;
+      const d=(x-ex)**2+(y-ey)**2;
+      if(d<closest){point={x,y};closest=d;}
+    });
+    return point;
+  }
   function layoutLabels(){
    const b=viewport.getBoundingClientRect();protectedRegion=null;labelPlacement=null;
    // Retain the live label nodes between frames. Hiding and rebuilding their
@@ -56,7 +71,16 @@
     const overlap=r=>protectedRegion?Math.max(0,Math.min(r.x+w,protectedRegion.right)-Math.max(r.x,protectedRegion.left))*Math.max(0,Math.min(r.y+h,protectedRegion.bottom)-Math.max(r.y,protectedRegion.top)):0;
     const candidate=candidates.filter(r=>r.y>=top&&r.y+h<=bottom).sort((a,c)=>overlap(a)-overlap(c)||Math.hypot(a.x+w/2-p.x,a.y+h/2-p.y)-Math.hypot(c.x+w/2-p.x,c.y+h/2-p.y))[0];
     if(!candidate||overlap(candidate)>0){item.button.hidden=item.line.hidden=true;labelPlacement={id,visible:false,reason:'Full name retained outside the organ; no unobstructed margin',reserved:{orientation:orientationRect,exit:exitRect},safeTop:top,safeBottom:bottom};continue;}
-    const {x,y}=candidate;Object.assign(item.button.style,{left:x+'px',top:y+'px'});const ex=clamp(p.x,x,x+w),ey=clamp(p.y,y,y+h),dx=ex-p.x,dy=ey-p.y;item.line.hidden=false;Object.assign(item.line.style,{left:p.x+'px',top:p.y+'px',width:Math.hypot(dx,dy)+'px',height:Math.min(5,leaderWidth+1)+'px',transform:'rotate('+Math.atan2(dy,dx)+'rad)'});labelPlacement={id,visible:true,x,y,width:w,height:h,overlapArea:overlap(candidate),reserved:{orientation:orientationRect,exit:exitRect},safeTop:top,safeBottom:bottom};
+    const {x,y}=candidate;Object.assign(item.button.style,{left:x+'px',top:y+'px'});
+    const ex=clamp(p.x,x,x+w),ey=clamp(p.y,y,y+h);
+    const leaflet=valve?leafletEndpoint(id,b,ex,ey):null;
+    const start=leaflet||p,dx=ex-start.x,dy=ey-start.y,thickness=Math.min(5,leaderWidth+1);
+    item.line.hidden=false;
+    if(leaflet)item.line.setAttribute('data-leaflet',id);
+    else item.line.removeAttribute('data-leaflet');
+    Object.assign(item.line.style,{left:start.x+'px',top:(start.y-thickness/2)+'px',
+      width:Math.hypot(dx,dy)+'px',height:thickness+'px',transform:'rotate('+Math.atan2(dy,dx)+'rad)'});
+    labelPlacement={id,visible:true,x,y,width:w,height:h,overlapArea:overlap(candidate),reserved:{orientation:orientationRect,exit:exitRect},safeTop:top,safeBottom:bottom};
    }
   }
   function updateCaption(){caption.textContent=detail?'Representative enlarged cell or tissue mechanism. Gross source location and exact return view are retained; this is not measured microscopy.':mode==='exterior'?'Original HRA reference pose, without motion. Numerical readouts continue to describe the selected model time.':mode==='whole'?'Original HRA heart and matching vessels with illustrative chamber motion. Select Four-chamber section to inspect filling, valves and flow.':mode==='four-chamber'?'Oblique four-chamber display section through original HRA surfaces. All four source chambers retain their locations. Blood uses a conservative pseudo-volume display reconstructed from the opened section, not segmented lumens or CFD. Gold marks tissue walls; this display cut is not a free liquid surface.':mode==='outflow'?'Translucent original HRA outflow anatomy: RV → pulmonary valve → pulmonary trunk; LV → aortic valve → aorta. Flow follows source-fitted proximal vessels; connecting outflow tracts are illustrative reconstructions. Passage uses the shared valve state, not a fluid-dynamics solver.':'In-place section of original HRA tissue, septum, valves and papillary muscles. Sections expose source-derived tissue wall faces; unqualified source openings remain uncapped. Leaflet movement and landmark flow guides are illustrative; blood volumes are numerical model values, not measurements of these surfaces.';}

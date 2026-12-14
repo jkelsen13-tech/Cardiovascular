@@ -214,6 +214,10 @@ body.h3-active .wrap {max-width:1370px;padding:10px clamp(10px,1.6vw,20px) 28px}
 #heartV3Study.h3-awaiting-answer .ha-picture [aria-pressed=true] {filter:none}
 #heartV3Study.h3-awaiting-answer .heart-practice {display:none}
 #heartV3Study.h3-awaiting-answer .heart-v3-labels {visibility:hidden}
+#heartV3Study .heart-v3-labels i[data-leaflet]::before {
+  content:"";position:absolute;left:0;top:50%;transform:translate(-50%,-50%);
+  width:8px;height:8px;border-radius:50%;background:#ffda85;box-shadow:0 0 0 1.5px #392a19;
+}
 
 #heartV3Study .heart-preparing:not([hidden]) {
   display:flex;align-items:center;justify-content:space-between;gap:6px 14px;
