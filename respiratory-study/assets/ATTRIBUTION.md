@@ -34,3 +34,11 @@ BioDigital and Visible Body are references only; no proprietary model extraction
 ## Respiratory v2 moving derivative
 
 `breathing-data.js` is a CC BY 4.0 adaptation of the same pinned v1.2 source, not a replacement of the unmodified reference. Reproduce with `python3 tools/simulators/derive-breathing.py` using the retained source wrapper. It preserves all selected triangle topology and shared coordinates, merges source segments by lobe ancestry, and omits dense bronchial cartilage and laryngeal cartilages. The derivative has 54,594 triangles and 29,239 vertices. `breathing-provenance.json` records exact source/derived hashes, selected mesh names and one shared transform. Diaphragm, rib context and magnified alveolar-capillary geometry are independently authored instructional schematics. Runtime cage displacement is illustrative, not measured tissue mechanics or calibrated mesh volume. Original assets and their hashes remain unchanged.
+
+## Tracheal and laryngeal cartilage
+
+The [HuBMAP Human Reference Atlas female lung v1.2](https://github.com/hubmapconsortium/ccf-3d-reference-object-library/blob/f1a3a63f110e27ff0736047d52d04dba5d3087f9/VH_Female/v1.2/VH_F_Lung.glb) by Kristen Browne and Heidi Schlehlein, using the NLM Visible Human data, is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The original source and license records above still apply.
+
+`airway-support.js` is a separate derivative of that same source. It retains the tracheal, cricoid, thyroid and epiglottic cartilage meshes in the original shared registration, with the center and scale recorded in `breathing-provenance.json`. The script converts the transformed coordinates to float32 and the face indices to uint16. All 32,537 triangles are retained. Teaching colors, focus controls and breathing displacement are illustrative. These selected cartilages do not constitute a functioning larynx.
+
+Run `python3 tools/simulators/derive-airway-support.py --check` from the repository root to compare every byte with a fresh derivation from the pinned source wrapper. Omit `--check` to regenerate the asset.

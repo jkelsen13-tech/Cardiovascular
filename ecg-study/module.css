@@ -389,3 +389,14 @@
 .ecg-3d-selection p{flex-basis:100%;font-size:15px;}
 .ecg-3d-cycle-readout{font-size:15px;}
 .ecg-3d-label:focus-visible,.ecg-3d-selection :focus-visible{outline:3px solid #ffdb69;outline-offset:3px;}
+/* Measure callouts at their final wrapping width. Each bank has an 8 px
+   outer inset and half of the 10 px central gap. */
+.ecg-3d-labels[data-columns] .ecg-3d-label {
+  box-sizing:border-box;
+  width:max-content;
+  max-width:min(150px,calc(50% - 13px));
+  overflow-wrap:anywhere;
+}
+.ecg-3d-labels[data-columns="1"] .ecg-3d-label {
+  max-width:min(280px,calc(100% - 16px));
+}

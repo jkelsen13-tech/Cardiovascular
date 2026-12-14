@@ -19,7 +19,7 @@
   menu.prepend(launch);
   let active = false, model = null, sample = null, renderer = null, explorer = null, detail = null, savedCamera = null, routeSnapshot = null, savedExplorer = null, detailOwner = null, savedDetailCamera = null;
   let routeRequest = 0,flowSnapshot=null,chamberOverview=null;
-  let courseWallHighlight=true;
+  let courseWallHighlight=false,learning=null;
   let raf = 0, lastTimestamp = null, generation = 0, plotRecords = [], teachingPlotRecord = null, frameIntervals = [], loading = null, progressError = '', progressCorrupt = false;
   const scripts = new Map();
   let progress = {version:1,sourceVersion:SOURCE_VERSION,attempts:[]};
@@ -43,11 +43,11 @@
   function stylesheet(path) {if (document.querySelector('link[data-h3-style="'+path+'"]')) return;const link=document.createElement('link');link.rel='stylesheet';link.href=new URL(path,base).href;link.dataset.h3Style=path;document.head.append(link);}
   const button = (label,action,extra='') => '<button type="button" data-h3-action="'+action+'" '+extra+'>'+label+'</button>';
   function buildUI() {
-    root.innerHTML = `<div class="h3-heading"><div><p class="h3-kicker">HEART v3 · SOURCE-CHECKED EDUCATIONAL PROTOTYPE</p><h2>A working heart, from organ to mechanism</h2><p>Observe → hide → predict → reveal → explain. Numerical circulation, teaching anatomy and representative microanatomy have distinct evidence levels.</p></div><div class="h3-toolbar">${button('All study modes','home')}${window.CardiorespiratoryStudy?button('Heart v2 · lessons & 30 questions','legacy')+button('Lungs · resume location','lungs'):''}</div></div>
+    root.innerHTML = `<div class="h3-heading"><div><h2>Inside the heart</h2></div><div class="h3-toolbar">${button('← Study menu','home')}${window.CardiorespiratoryStudy?button('Heart v2 · lessons & 30 questions','legacy')+button('Lungs · resume location','lungs'):''}</div></div>
       <p class="h3-status" data-h3-status role="status">Loading the local cardiac model…</p>
       <div class="h3-workspace"><div class="h3-scene-column"><div class="h3-toolbar h3-modes" role="group" aria-label="Heart view">${['whole','four-chamber','outflow','cutaway','exterior','ghost','internal','wall'].map(m=>button(m==='whole'?'Anatomical heart':m==='four-chamber'?'Four-chamber section':m==='outflow'?'Outflow view':m==='exterior'?'Original source pose':m==='cutaway'?'Section':m==='wall'?'Wall section':m[0].toUpperCase()+m.slice(1),'mode','data-h3-mode="'+m+'" aria-pressed="'+(m===state.mode)+'"')).join('')}</div>
       <div class="h3-stage" data-h3-stage><div class="h3-render-host" data-h3-render-host></div><div class="h3-fallback" data-h3-fallback hidden></div><div class="h3-label-layer" data-h3-label-layer></div><div class="h3-orientation" data-h3-orientation>Patient L/R · anterior reference</div><button type="button" class="h3-stage-exit" data-h3-action="fullscreen">Expand / exit</button></div>
-      <p class="h3-overlay-qualification" data-h3-conduction-qualification hidden>Electrical teaching overlay: Violet nodes = current electrical activity; white node outline / bordered key = inspection only. Inferred regional routes and enlarged nodes, not segmented conduction anatomy or measured fiber locations. Solid lines obey tissue depth; Faint dashes mark through-tissue, cutaway or unresolved authored connecting segments at their inferred 3D locations. Atrial lines indicate representative spread, not insulated cords. Arrows show direction, not measured conduction velocity. Conduction study view uses anatomy emphasis with gold off; both remain adjustable. AV delay precedes His/bundle activation. Full pathway + timed pulse: steady green = pathway location, not simultaneous activation or blood flow; bright yellow moving pulse and violet nodes = current activity. It pauses at AV delay. Right atrial spread and the inferred Bachmann-region connection to the left atrium are parallel regional routes, not a mandatory serial detour before AV activation. His descends into separate right/left bundle routes and representative subendocardial Purkinje fans. Electrical activity precedes mechanical response; current mechanical phase and valves use the same model clock. Course PDF pp211–216.</p><nav class="h3-electrical-key" data-h3-electrical-key hidden aria-label="Inspect registered electrical structures and step electrical time"><div class="h3-electrical-state"><p data-h3-electrical-now aria-live="off"></p>${button('Replay electrical cycle','electrical-replay')}${button('Next electrical stage','electrical-next','title="Pause at the next electrical stage; keep the inspected structure"')}<div class="h3-toolbar" aria-label="Conduction display"><button type="button" data-h3-pathway-display="labels">Labels only</button><button type="button" data-h3-pathway-display="pathway">Full pathway</button><button type="button" data-h3-pathway-display="pulse">Pulse only</button><button type="button" data-h3-pathway-display="full-pulse">Full pathway + pulse</button></div><small>Violet nodes / yellow pulse = timed activity · steady green = pathway location · white border = inspected tissue. Nodes are enlarged; routes are inferred.</small></div><button type="button" data-h3-electrical-select="sa">SA node / atrial spread</button><button type="button" data-h3-electrical-select="avnode">AV node / delay</button><button type="button" data-h3-electrical-select="his">His / bundle branches</button><button type="button" data-h3-electrical-select="purkinje">Purkinje distribution</button></nav><div class="h3-detail-key" data-h3-detail-key hidden></div><div class="h3-toolbar"><label><input type="checkbox" data-h3-rotation> Enable touch rotation / pinch</label>${button('Front','preset','data-h3-preset="front"')}${button('Back','preset','data-h3-preset="back"')}${button('Left oblique','preset','data-h3-preset="left"')}${button('Right oblique','preset','data-h3-preset="right"')}${button('Use text / 2D','fallback')}${button('Retry 3D','retry')}</div><p class="h3-caption" data-h3-representation>Independent teaching cavities and regional motion registered to retained reference anatomy. Authored cut surfaces are artificial sections. Color is a diagram convention.</p>
+      <p class="h3-overlay-qualification" data-h3-conduction-qualification hidden>Electrical teaching overlay: Violet nodes = current electrical activity; white node outline / bordered key = inspection only. Inferred regional routes and enlarged nodes, not segmented conduction anatomy or measured fiber locations. Solid lines obey tissue depth; Faint dashes mark through-tissue, cutaway or unresolved authored connecting segments at their inferred 3D locations. Atrial lines indicate representative spread, not insulated cords. Arrows show direction, not measured conduction velocity. Conduction study view uses anatomy emphasis with gold off; both remain adjustable. AV delay precedes His/bundle activation. Full pathway + timed pulse: steady green = pathway location, not simultaneous activation or blood flow; bright yellow moving pulse and violet nodes = current activity. It pauses at AV delay. Right atrial spread and the inferred Bachmann-region connection to the left atrium are parallel regional routes, not a mandatory serial detour before AV activation. His descends into separate right/left bundle routes and representative subendocardial Purkinje fans. Electrical activity precedes mechanical response; current mechanical phase and valves use the same model clock. Course PDF pp211–216.</p><nav class="h3-electrical-key" data-h3-electrical-key hidden aria-label="Inspect registered electrical structures and step electrical time"><div class="h3-electrical-state"><p data-h3-electrical-now aria-live="off"></p>${button('← Back','electrical-previous','aria-label="Previous electrical stage"')}${button('Replay','electrical-replay','aria-label="Replay electrical cycle"')}${button('Next stage →','electrical-next','title="Pause at the next electrical stage; keep the inspected structure"')}<div class="h3-toolbar" aria-label="Conduction display"><button type="button" data-h3-pathway-display="labels">Labels only</button><button type="button" data-h3-pathway-display="pathway">Full pathway</button><button type="button" data-h3-pathway-display="pulse">Pulse only</button><button type="button" data-h3-pathway-display="full-pulse">Full pathway + pulse</button></div><small>Violet nodes / yellow pulse = timed activity · steady green = pathway location · white border = inspected tissue. Nodes are enlarged; routes are inferred.</small></div><button type="button" data-h3-electrical-select="sa">SA node / atrial spread</button><button type="button" data-h3-electrical-select="avnode">AV node / delay</button><button type="button" data-h3-electrical-select="his">His / bundle branches</button><button type="button" data-h3-electrical-select="purkinje">Purkinje distribution</button></nav><div class="h3-detail-key" data-h3-detail-key hidden></div><div class="h3-toolbar"><label><input type="checkbox" data-h3-rotation> Enable touch rotation / pinch</label>${button('Front','preset','data-h3-preset="front"')}${button('Back','preset','data-h3-preset="back"')}${button('Left oblique','preset','data-h3-preset="left"')}${button('Right oblique','preset','data-h3-preset="right"')}${button('Use text / 2D','fallback')}${button('Retry 3D','retry')}</div><p class="h3-caption" data-h3-representation>Independent teaching cavities and regional motion registered to retained reference anatomy. Authored cut surfaces are artificial sections. Color is a diagram convention.</p>
       <div class="h3-transport"><div class="h3-toolbar">${button('Play','play','aria-pressed="false"')}${button('Previous phase','previous')}${button('Next phase','next')}${button('Restart beat','restart')}<label>Viewing speed <select data-h3-speed><option value="0.05">0.05× · slow inspection</option><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select></label></div><label class="h3-scrub-label">Cardiac time <input type="range" min="0" max="0.8" step="0.001" value="0" data-h3-scrub aria-label="Cardiac time in seconds"><output data-h3-time>0.000 s</output></label><div class="h3-phase-buttons" data-h3-phase-buttons></div><p data-h3-clock aria-live="off"></p></div>
       <div data-h3-explorer-host class="h3-explorer-host"></div></div>
       <aside class="h3-inspector"><h3>Inspect a structure</h3><label>Search names and synonyms<input type="search" data-h3-search placeholder="e.g. bicuspid, right ventricle"></label><label>Selected anatomy<select data-h3-select>${Object.entries(names).map(([id,n])=>'<option value="'+id+'" '+(id===state.selected?'selected':'')+'>'+n+'</option>').join('')}</select></label><div class="h3-toolbar">${button('Focus','focus')}${button('Isolate','isolate')}${button('Hide','hide')}${button('Restore all','restore')}</div><p data-h3-selection></p><div class="h3-label-settings"><label><input type="checkbox" data-h3-wall-highlight checked> Highlight exposed wall rims</label><p class="h3-caption">Gold = exposed tissue wall, with the hollow lumen left open. This teaching color does not measure thickness or mark a closed valve.</p><label><input type="checkbox" data-h3-labels checked> Show selected label</label><label>Label size <input type="range" min="14" max="22" value="15" data-h3-label-size></label><label>Leader width <input type="range" min="1.5" max="5" value="2.5" step="0.5" data-h3-leader></label><label>Text size<select data-h3-text-size><option value="1">100%</option><option value="2">200%</option></select></label></div>
@@ -58,7 +58,22 @@
       <section class="h3-practice"><h3>Reconstruct the next event</h3><p>Pause anywhere, hide the learning cues, predict the next pressure-driven valve event, then reveal. Explanations use a disclosed self-check rubric.</p><label>Your prediction<textarea data-h3-prediction rows="2" placeholder="Which valve changes next, and why?"></textarea></label><div class="h3-toolbar">${button('Hide curves and labels','hide-cues')}${button('Reveal next event & rubric','reveal')}${button('Record independent self-check','independent')}${button('Record guided self-check','guided')}</div><p data-h3-rubric hidden></p></section>
       <details class="h3-progress"><summary>Heart v3 progress · export / import</summary><p data-h3-progress-status></p><div class="h3-toolbar">${button('Export Heart v3 progress','export')}${button('Export preserved stored text','export-raw')}</div><label>Import Heart v3 JSON<textarea data-h3-import rows="4" placeholder="Paste a Heart v3 export"></textarea></label>${button('Validate and import','import')}<p>This module uses its own versioned storage key. Import validates the complete document before replacing Heart v3 progress.</p></details>
       <details class="h3-sources"><summary>Sources, representations and model limits</summary><p>ASPT outline and supplied course clarification remain in the preserved Heart v2 lessons. The new microscopic routes are labeled deeper mechanism, with sources at each stage. This educational model has no diagnostic or patient-specific claim.</p><ul><li><a href="${new URL('docs/HEART-V3-NUMERICAL-MODEL.md',base)}" target="_blank" rel="noopener">Equations, parameter bounds and numerical evidence</a></li><li><a href="${new URL('docs/HEART-V3-ANATOMY.md',base)}" target="_blank" rel="noopener">Anatomy, independent reconstructions and regional motion</a></li><li><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/19-3-cardiac-cycle" target="_blank" rel="noopener">OpenStax 19.3 · cardiac cycle</a></li><li><a href="${new URL('docs/HEART-V3-INTERFACE.md',base)}" target="_blank" rel="noopener">Interface and progress contracts</a></li></ul><div data-h3-source-list></div></details>`;
-    arrangeTeachingUI();simplifyCourseUI();bindUI();updateProgress();
+    arrangeTeachingUI();simplifyCourseUI();
+    learning=window.HeartLearning?.mount(root,{
+      names,keepDiagram,select:asFrame(select),open:focusLesson,phase:asFrame(selectPhase),
+      inspect:asFrame(inspectSupport),electrical:asFrame(showRegisteredElectrical),
+      quizOverview:asFrame(()=>{
+        pause();
+        // Return to an overview before asking. A close-up of the default
+        // valve would point to the first answer before the learner tried.
+        state.selected='septum';state.isolatedStructure=null;state.hiddenStructures=[];
+        renderer?.restore();renderer?.select(state.selected,false);
+        renderer?.preset(state.mode==='four-chamber'?'four-chamber':'front');
+        updateSettings();sync();
+      }),
+      highlight:asFrame(on=>{courseWallHighlight=on;renderer?.setWallHighlight(on);sync();})
+    });
+    bindUI();updateProgress();
   }
   function arrangeTeachingUI() {
     const workspace=root.querySelector('.h3-workspace'),oldColumn=root.querySelector('.h3-scene-column'),oldInspector=root.querySelector('.h3-inspector');
@@ -123,13 +138,22 @@
     }
     return result;
   }
-  function nextElectricalStage() {
+  function pauseElectricalAt(t){
+    if(!model||!sample||state.route||state.conductionView==='off')return;
+    state.playing=false;cancelAnimationFrame(raf);raf=0;
+    const offset=Math.min(model.period-.0001,Math.max(0,t));
+    // The paper, like the beat scrubber, shows one cycle. Seeking a
+    // difference of two rounded times can wrap Home into the previous beat.
+    seek(offset);
+  }
+  function nextElectricalStage(step=1) {
     if(!model||!sample||state.route||state.conductionView==='off')return;
     const stages=electricalTargets();if(!stages.length)return;
     let index=stages.findIndex(s=>s.stage===sample.electrical.stage&&sample.cycleTime>=s.start&&sample.cycleTime<s.end);
     if(index<0)index=stages.findIndex(s=>s.stage===sample.electrical.stage);
     if(index<0)return;
-    const next=(index+1)%stages.length,target=stages[next],cycleStart=state.time-sample.cycleTime+(next<=index?model.period:0);
+    const next=(index+step+stages.length)%stages.length,target=stages[next];
+    const cycleStart=state.time-sample.cycleTime+(step>0&&next<=index?model.period:0);
     state.playing=false;cancelAnimationFrame(raf);raf=0;seek(cycleStart+target.time);
     return target;
   }
@@ -164,40 +188,97 @@
     root.querySelector('[data-h3-conduction-qualification]').hidden=hidden;root.querySelector('[data-h3-electrical-key]').hidden=hidden;
     const el=root.querySelector('[data-h3-electrical-now]');if(!el||!sample)return;
     const stage=sample.electrical.stage,labels={'SA-node':'SA node firing','atrial-propagation':'Atrial propagation','AV-delay':'AV node delay','His-bundle':'AV → His conduction','bundle-branches':'His → bundle branches','Purkinje-myocardium':'Purkinje → ventricular myocardium','ventricular-plateau':'Ventricular plateau','ventricular-repolarization':'Ventricular repolarization','diastolic-recovery':'Diastolic recovery'};
-    el.textContent='Electrical now: '+(labels[stage]||stage.replaceAll('-',' '));el.dataset.electricalStage=stage;
+    if(el.dataset.electricalStage!==stage){el.textContent=labels[stage]||stage.replaceAll('-',' ');el.dataset.electricalStage=stage;}
   }
   function buildPhases() {root.querySelector('[data-h3-phase-buttons]').innerHTML=phaseTargets().filter((p,i,a)=>a.findIndex(q=>q.phase===p.phase)===i).map(p=>button(phaseNames[p.phase]||p.phase,'phase','data-h3-phase="'+p.phase+'"')).join('');}
   function updateProgress() {const el=root.querySelector('[data-h3-progress-status]');if(el)el.textContent=(progressError?progressError+' ':'')+progress.attempts.length+' recorded checks · '+progress.attempts.filter(a=>!a.guided).length+' independent · '+progress.attempts.filter(a=>a.guided).length+' guided.';}
-  function updateSettings() {
+  function updateSettings(){return together(applySettings);}
+  function applySettings() {
     root.classList.toggle('h3-text-large',state.textScale>=2);
-    const courseView=root.querySelector('[data-h3-course-view]');if(courseView){courseView.value=state.mode;courseView.disabled=!!state.route;}const conduction=root.querySelector('[data-h3-action=conduction-focus]');if(conduction){conduction.textContent=state.conductionView==='off'?'Study conduction':'Show blood flow';conduction.setAttribute('aria-pressed',String(state.conductionView!=='off'));}
+    const courseView=root.querySelector('[data-h3-course-view]');if(courseView){courseView.value=state.mode;courseView.disabled=!!state.route;}const conduction=root.querySelector('[data-h3-action=conduction-focus]');if(conduction){if(!conduction.dataset.heartTopic)conduction.textContent=state.conductionView==='off'?'Electrical signal':'End signal';conduction.setAttribute('aria-pressed',String(state.conductionView!=='off'));}
     const bloodChoice=root.querySelector('[data-h3-blood-view]');if(bloodChoice)bloodChoice.value=state.bloodView;renderer?.setBloodView?.(state.bloodView);const electricalChoice=root.querySelector('[data-h3-conduction-view]');if(electricalChoice)electricalChoice.value=state.conductionView;updateElectricalState();root.querySelectorAll('[data-h3-electrical-select]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.h3ElectricalSelect===state.selected)));root.querySelectorAll('[data-h3-pathway-display]').forEach(b=>b.setAttribute('aria-pressed',String(state.conductionView==='pulse'&&b.dataset.h3PathwayDisplay===state.conductionDisplay)));renderer?.setConductionDisplay?.(state.conductionDisplay);renderer?.setConductionView?.(state.conductionView);renderer?.setRotationEnabled(state.rotation);renderer?.setLabels(state.labels);renderer?.setLabelSize(state.labelSize*state.textScale);renderer?.setLeaderWidth(state.leaderWidth);
     root.style.setProperty('--h3-text-scale',state.textScale);root.style.setProperty('--h3-label-size',(state.labelSize*state.textScale)+'px');root.style.setProperty('--h3-leader',state.leaderWidth+'px');
     root.querySelector('[data-h3-rotation]').checked=state.rotation;setUI('[data-h3-labels]','checked',state.labels);root.querySelector('[data-h3-speed]').value=String(state.playbackSpeed);root.querySelector('[data-h3-text-size]').value=String(state.textScale);setUI('[data-h3-label-size]','value',state.labelSize);setUI('[data-h3-leader]','value',state.leaderWidth);root.querySelector('[data-h3-select]').value=state.selected;
     root.querySelector('[data-h3-inspector]').open=state.inspectorOpen;root.querySelector('[data-h3-action="inspector"]').setAttribute('aria-expanded',String(state.inspectorOpen));
     root.querySelectorAll('[data-h3-mode]').forEach(b=>{b.setAttribute('aria-pressed',String(!state.route&&b.dataset.h3Mode===state.mode));b.title=state.route?'Whole-heart representation after leaving this microscopic view':'';});
   }
+  function inspectSupport(id){
+    if(!active||!model)return;
+    select(id);
+    if(state.mode!=='cutaway')changeMode('cutaway');
+    renderer?.focus(id);
+    sync();
+  }
+  function focusLesson(id){return together(()=>openTopic(id));}
+  function openTopic(id){
+    if(!active||!model||!['whole','chambers','valves','flow','conduction'].includes(id))return;
+    learning?.reset();
+    pause();
+    if(state.route){if(explorer)explorer.returnToOrigin();else returnWhole();}
+    if(state.flowTracing)endTrace(false);
+    state.hiddenStructures=[];state.isolatedStructure=null;renderer?.restore();
+    state.labels=true;state.bloodView='filled';state.conductionView='off';
+    courseWallHighlight=false;renderer?.setWallHighlight(false);
+    if(id==='flow'){beginTrace();return;}
+    if(id==='conduction'){
+      state.conductionDisplay='full-pulse';
+      showRegisteredElectrical('sa');
+      state.teachingTrace='ecg';buildTeachingTrace();
+      const node=electricalTargets().find(t=>t.stage==='SA-node');
+      if(node)seek(node.time);
+    }else if(id==='valves'){
+      changeMode('cutaway');inspectSupport('mitral');selectPhase('passive-filling');
+    }else{
+      changeMode(id==='chambers'?'four-chamber':'whole');
+      select(id==='chambers'?'ra':'lv');
+    }
+    updateSettings();sync();
+  }
   function changeMode(mode) {chamberOverview=null;if(state.flowTracing)endTrace(false);if(state.route)root.querySelector('[data-h3-return]')?.click();state.mode=mode;renderer?.setMode(mode);if(mode==='whole'||mode==='exterior')renderer?.preset('front');if(mode==='four-chamber'||mode==='outflow'){renderer?.preset(mode);state.teachingTrace='chamber-pressure';setUI('[data-h3-teaching-trace]','value',state.teachingTrace);buildTeachingTrace();}updateSettings();sync();}
-  function select(id) {id=selectionAliases[id]||id;if(!Object.prototype.hasOwnProperty.call(names,id)){status('Choose an available named anatomical structure.');return;}if(['sa','avnode'].includes(id)){enableMainElectrical();if(!window.HeartV3Content?.mainElectricalLessons.find(x=>x.key===state.electricalLesson&&x.target===id))state.electricalLesson=id==='sa'?'routeC.sa':'routeC.av';}state.selected=id;if(['ra','rv','la','lv'].includes(id)){state.chamberFocus=id;if(!state.route){state.teachingTrace='chamber-pressure';setUI('[data-h3-teaching-trace]','value',state.teachingTrace);buildTeachingTrace();}}state.hiddenStructures=state.hiddenStructures.filter(x=>x!==id);const selectEl=root.querySelector('[data-h3-select]');if(selectEl)selectEl.value=id;renderer?.select(id,false);if(['sa','avnode'].includes(id))updateSettings();sync();}
+  function select(id) {id=selectionAliases[id]||id;if(!Object.prototype.hasOwnProperty.call(names,id)){status('Choose an available named anatomical structure.');return;}learning?.answer(id);if(['sa','avnode'].includes(id)){enableMainElectrical();if(!window.HeartV3Content?.mainElectricalLessons.find(x=>x.key===state.electricalLesson&&x.target===id))state.electricalLesson=id==='sa'?'routeC.sa':'routeC.av';}state.selected=id;if(['ra','rv','la','lv'].includes(id)){state.chamberFocus=id;if(!state.route){state.teachingTrace='chamber-pressure';setUI('[data-h3-teaching-trace]','value',state.teachingTrace);buildTeachingTrace();}}state.hiddenStructures=state.hiddenStructures.filter(x=>x!==id);const selectEl=root.querySelector('[data-h3-select]');if(selectEl)selectEl.value=id;renderer?.select(id,false);if(['sa','avnode'].includes(id))updateSettings();sync();}
   function seek(time) {if (!model || !Number.isFinite(Number(time))) return;state.time=Number(time);lastTimestamp=null;sync();if(active&&sample)status((state.playing?'Playing':'Paused')+' · Left '+phaseNames[sample.leftPhase]+' · Right '+phaseNames[sample.rightPhase]+' · '+sample.cycleTime.toFixed(3)+' s in this beat.');}
   function selectPhase(phase,side='left') {const target=phaseTargets(side).find(p=>p.phase===phase);if(target){state.playing=false;cancelAnimationFrame(raf);raf=0;seek(target.time);}return target;}
   function nextPhase(direction) {
     if(!model)return;const phases=phaseTargets(),t=sample.cycleTime;if(!phases.length)return;let index=phases.findIndex(p=>t>=p.start&&t<p.end);if(index<0)index=0;let next=index;do{next=(next+direction+phases.length)%phases.length;}while(next!==index&&phases[next].phase===phases[index].phase);state.playing=false;cancelAnimationFrame(raf);raf=0;seek(phases[next].time);
   }
+  const valveLocation={
+    mitral:'Left atrium to left ventricle',tricuspid:'Right atrium to right ventricle',
+    aortic:'Left ventricle to aorta',pulmonary:'Right ventricle to pulmonary trunk'
+  };
   function updateSceneCaption() {
     // Caption metadata does not need the full diagnostic model/flow snapshot.
     const camera=renderer?.snapshot()||savedCamera;const visualInfo=renderer?.presentationInfo?.()||renderer?.inspect?.()||{},inspectionValve=visualInfo.inspectionValve,isolationView=visualInfo.isolationRepresentation;const yaw=camera?.yaw||0;const steep=Math.abs(camera?.pitch||0)>.65;const front=Math.abs(Math.atan2(Math.sin(yaw),Math.cos(yaw)))<.15;const back=Math.abs(Math.abs(Math.atan2(Math.sin(yaw),Math.cos(yaw)))-Math.PI)<.15;
     const text=(selector,value)=>{const node=root.querySelector(selector);if(node.textContent!==value)node.textContent=value;};
-    text('[data-h3-orientation]',state.route?'Local mechanism axes · gross source retained':state.mode==='four-chamber'?'Four-chamber section · patient sides stay in anatomy names':state.mode==='outflow'?'Outflow pathways · patient sides stay in anatomy names':steep?'Oblique opening view · patient sides stay in anatomy names':front?'Anterior reference · patient right = screen left':back?'Posterior reference · patient right = screen right':'Rotated view · patient sides remain in anatomy names');
+    text('[data-h3-orientation]',state.route?'Local mechanism axes · gross source retained':state.fallback||root.classList.contains('h3-preparing')?'Patient right ←   → Patient left':inspectionValve&&state.labels?valveLocation[inspectionValve]:state.mode==='four-chamber'?'Four-chamber section · patient sides stay in anatomy names':state.mode==='outflow'?'Outflow pathways · patient sides stay in anatomy names':steep?'Oblique opening view · patient sides stay in anatomy names':front?'Anterior reference · patient right = screen left':back?'Posterior reference · patient right = screen right':'Rotated view · patient sides remain in anatomy names');
     const disabled=!!state.route||!['mitral','tricuspid','aortic','pulmonary'].includes(state.selected);root.querySelectorAll('[data-h3-preset="opening"],[data-h3-preset="attachments"]').forEach(b=>{if(b.disabled!==disabled)b.disabled=disabled;});
     text('[data-h3-selected-context]',state.labels?(state.route?'Retained origin: ':'Selected region: ')+(names[state.selected]||state.selected)+(visualInfo.selectedSourceMesh?' · '+visualInfo.selectedSourceMesh.replace(/^VH_F_/,'').replaceAll('_',' '):''):'Structure name hidden');const pocketSelected=root.querySelector('[data-h3-pocket-selected]');if(pocketSelected.hidden!==!state.labels)pocketSelected.hidden=!state.labels;text('[data-h3-pocket-selected]',names[state.selected]||state.selected);const aria='Selected: '+pocketSelected.textContent;if(pocketSelected.getAttribute?.('aria-label')!==aria)pocketSelected.setAttribute('aria-label',aria);
     text('[data-h3-representation-status]',state.route?'Representation: representative microanatomy':visualInfo.supplementary?'Supplementary schematic target':state.mode==='exterior'?'Original HRA source pose · static':state.mode==='four-chamber'?'Original HRA anatomy · illustrative blood occupancy':state.mode==='outflow'?'Original HRA vessels · illustrative outflow tracts':'Original HRA anatomy · illustrative movement');
     text('[data-h3-representation]',state.route?'Representative enlarged teaching mechanism; no calibrated microscope scale.':visualInfo.supplementary?visualInfo.supplementary+(['sa','avnode','his','purkinje'].includes(state.selected)?' Registered electrical structures are inspected on this anatomical heart. Cellular lessons show separate representative mechanisms.':' Use the connected route for its enlarged teaching mechanism.'):state.mode==='exterior'?'Original anatomical source pose; no animated valve state is claimed in this reference view.':inspectionValve?'Original source '+(names[inspectionValve]||inspectionValve)+' with illustrative leaflet opening. Supplementary leaflets occupy the inferred source boundary frame; this is not a validated leaflet rig.':isolationView?isolationView+'. Regional leaders can point behind tissue; rotate or use the section to inspect.':state.mode==='outflow'?'Blue: RV → pulmonary valve → pulmonary trunk. Red: LV → aortic valve → aorta. Flow follows source vessels; connecting outflow tracts are illustrative reconstructions.':'Original HRA surfaces share one source transform in exterior and section views. Illustrative motion, valve opening and flow guides share the numerical clock. Gross blood cavities, wall thickness and movement are not calibrated measurements; no independent abstract cavity is inserted.');
   }
-  function beginTrace(){state.bloodView='filled';state.conductionView='off';courseWallHighlight=true;renderer?.setWallHighlight(true);if(state.route)root.querySelector('[data-h3-return]')?.click();flowSnapshot={camera:renderer?.snapshot()||savedCamera,mode:state.mode,selected:state.selected,chamberFocus:state.chamberFocus,teachingTrace:state.teachingTrace};state.flowTracing=true;state.flowStep=0;state.flowIsolate=false;applyTrace();}
+  function beginTrace(){state.bloodView='filled';state.conductionView='off';courseWallHighlight=false;renderer?.setWallHighlight(false);if(state.route)root.querySelector('[data-h3-return]')?.click();flowSnapshot={camera:renderer?.snapshot()||savedCamera,mode:state.mode,selected:state.selected,chamberFocus:state.chamberFocus,teachingTrace:state.teachingTrace};state.flowTracing=true;state.flowStep=0;state.flowIsolate=false;applyTrace();}
   function endTrace(restore=true){state.flowTracing=false;state.flowIsolate=false;renderer?.clearTraceStep?.();if(restore&&flowSnapshot){state.mode=flowSnapshot.mode;state.selected=flowSnapshot.selected;state.chamberFocus=flowSnapshot.chamberFocus;state.teachingTrace=flowSnapshot.teachingTrace;renderer?.restoreSnapshot(flowSnapshot.camera);setUI('[data-h3-teaching-trace]','value',state.teachingTrace);buildTeachingTrace();}flowSnapshot=null;updateSettings();sync();}
   function moveTrace(delta){state.flowStep=Math.max(0,Math.min(window.HeartV3Flow.itinerary.length-1,state.flowStep+delta));applyTrace();}
-  function applyTrace(){const F=window.HeartV3Flow,stop=F.step(state.flowStep),mode=state.flowIsolate&&['pulmonary','pa','aortic','aorta'].includes(stop.structure)?'outflow':'four-chamber';state.mode=mode;renderer?.preset(mode);select(stop.structure);state.chamberFocus=state.flowStep<=3||state.flowStep>=15?'ra':state.flowStep<=7?'rv':state.flowStep<=10?'la':'lv';state.teachingTrace='chamber-pressure';setUI('[data-h3-teaching-trace]','value',state.teachingTrace);buildTeachingTrace();renderer?.setTraceStep?.({structure:stop.structure,structures:stop.structures,edgeId:stop.edgeId,isolate:state.flowIsolate});updateSettings();sync();}
+  function frameTrace(stop){
+    if(!renderer)return;
+    if(state.mode==='ghost'){
+      renderer.restore();
+      renderer.setMode('ghost');
+      renderer.preset(stop.structure==='vein'?'back':'front');
+    }else renderer.preset(state.mode);
+    renderer.setTraceStep?.({structure:stop.structure,structures:stop.structures,edgeId:stop.edgeId,isolate:state.flowIsolate});
+  }
+  function applyTrace(){
+    const stop=window.HeartV3Flow.step(state.flowStep);
+    // Vessel surfaces are intentionally removed in a four-chamber section.
+    // Use the intact vessels with translucent tissue for these stops.
+    state.mode=['svc','ivc','vein','pa','aorta'].includes(stop.structure)?'ghost':
+      ['pulmonary','aortic'].includes(stop.structure)?'outflow':'four-chamber';
+    frameTrace(stop);
+    select(stop.structure);
+    state.chamberFocus=state.flowStep<=3||state.flowStep>=15?'ra':state.flowStep<=7?'rv':state.flowStep<=10?'la':'lv';
+    state.teachingTrace='chamber-pressure';setUI('[data-h3-teaching-trace]','value',state.teachingTrace);
+    buildTeachingTrace();updateSettings();sync();
+  }
   function exchangeInset(kind){const lung=kind==='lung';return '<svg viewBox="0 0 300 132" role="img" aria-label="'+(lung?'Lung capillary exchange: oxygen enters blood, carbon dioxide leaves blood':'Systemic capillary exchange: oxygen leaves blood, carbon dioxide enters blood')+'"><rect x="12" y="70" width="274" height="26" rx="13" fill="none" stroke="#e9a28b" stroke-width="4"/>'+[40,78,116,154,192,230,267].map(x=>'<ellipse cx="'+x+'" cy="83" rx="10" ry="5" fill="#b82e46"/>').join('')+(lung?'<path d="M58 57Q30 13 80 15Q116 4 136 39Q157 4 199 16Q252 11 236 57" fill="#345e77" stroke="#91dce4" stroke-width="3"/>':'<path d="M45 25H251V55H45Z" fill="#9e465f" stroke="#e9a28b" stroke-width="3"/>')+'<g data-h3-inset-bulk></g><path d="M101 '+(lung?'43V75M95 67L101 75L107 67':'76V43M95 51L101 43L107 51')+'" stroke="#65d9e8" stroke-width="3" fill="none"/><path d="M195 '+(lung?'76V43M189 51L195 43L201 51':'43V75M189 67L195 75L201 67')+'" stroke="#ffd666" stroke-width="3" fill="none"/><text x="70" y="120" text-anchor="middle" fill="#65d9e8">O₂ '+(lung?'to blood':'to tissue')+'</text><text x="225" y="120" text-anchor="middle" fill="#ffd666">CO₂ '+(lung?'to alveolus':'to blood')+'</text></svg>';}
   function updateCirculationOverview(){
     const panel=root.querySelector('[data-h3-circulation-overview]'),F=window.HeartV3Flow,visible=!state.route&&state.mode==='four-chamber';panel.hidden=!visible;root.classList.toggle('h3-overview-active',visible);root.querySelector('[data-h3-blood-qualification]').hidden=!visible;if(!visible||!F||!sample)return;
@@ -231,9 +312,66 @@
     for(const [selector,value]of Object.entries(values)){const node=readout.querySelector(selector);if(node.textContent!==value)node.textContent=value;}
   }
   function updateFourChamberUI(){updateCirculationOverview();root.classList.toggle('h3-blood-tracing',state.flowTracing);root.querySelector('[data-h3-flow-toolbar]').hidden=!state.flowTracing;const F=window.HeartV3Flow;if(!F||!sample)return;root.querySelector('[data-h3-chamber-legend]').hidden=!!state.route;const panel=root.querySelector('[data-h3-chamber-panel]');panel.hidden=!!state.route;const ch=F.chamber(sample,state.chamberFocus||'lv');if(ch){if(!panel.querySelector('[data-h3-chamber-readout]'))panel.innerHTML='<div data-h3-chamber-readout></div><div class="h3-chamber-actions">'+button('Focus chamber','chamber-focus')+button('Restore four-chamber section','chamber-overview')+'</div>';const readout=panel.querySelector('[data-h3-chamber-readout]');updateChamberReadout(readout,ch);panel.dataset.h3ChamberFocus=ch.id;}
-    root.querySelectorAll('[data-h3-chamber]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.h3Chamber===state.chamberFocus)));const toggle=root.querySelector('[data-h3-action="trace-blood"]');toggle.setAttribute('aria-pressed',String(state.flowTracing));toggle.textContent=state.flowTracing?'End trace · restore view':'Trace blood';const flowPanel=root.querySelector('[data-h3-flow-panel]');flowPanel.hidden=!state.flowTracing;if(!state.flowTracing)return;const stop=F.step(state.flowStep);flowPanel.dataset.kind=stop.kind;const signature=stop.id+':'+state.flowIsolate;
-    if(flowPanel.dataset.signature!==signature){flowPanel.dataset.signature=signature;flowPanel.innerHTML='<div class="h3-flow-controls">'+button('← Previous stop','flow-back')+button('Next stop →','flow-next')+button('Pause cardiac time','flow-pause')+button(state.flowIsolate?'Restore full section':'Isolate this structure','flow-isolate','aria-pressed="'+state.flowIsolate+'"')+'<label>Itinerary<select data-h3-flow-stop>'+F.itinerary.map((p,i)=>'<option value="'+i+'">'+(i+1)+'. '+esc(p.label)+'</option>').join('')+'</select></label></div><div class="h3-flow-description"><div><strong>Now: '+esc(stop.label)+(stop.kind==='heart'?'':' · schematic')+'</strong><p>From: '+(stop.kind==='lung'?'<abbr title="Pulmonary arteries">PA</abbr> → Next: <abbr title="Pulmonary veins">PV</abbr>':stop.kind==='body'?'Systemic arteries → veins':esc(stop.from)+' → Next: '+esc(stop.to))+'</p><p data-h3-flow-current></p><p class="h3-caption">'+(stop.kind==='heart'?(['svc','ivc','vein'].includes(stop.structure)?'Authored inlet terminals; approximate HRA region correspondence, no measured lumen registration.':'Blue / red is an oxygenation convention, not literal blood color.'):'Retained heart origin; '+(stop.kind==='lung'?'lung pulmonary':'systemic')+' capillary schematic. Bulk blood stays in the lumen; O₂ and CO₂ cross separately.')+'</p></div>'+(stop.kind==='heart'?'':'<div class="h3-exchange-inset">'+exchangeInset(stop.kind)+'</div>')+'</div><p class="h3-flow-limit">Itinerary spans many beats. Branch splits illustrative; coronary Route D.</p>';const toolbar=root.querySelector('[data-h3-flow-toolbar]');if(toolbar.firstChild)flowPanel.querySelector('.h3-flow-controls').remove();else toolbar.replaceChildren(flowPanel.querySelector('.h3-flow-controls'));toolbar.querySelector('select').value=state.flowStep;toolbar.querySelector('select').onchange=e=>{state.flowStep=Number(e.target.value);applyTrace();};}
-    const isolateButton=root.querySelector('[data-h3-action="flow-isolate"]');isolateButton.textContent=state.flowIsolate?'Restore full section':'Isolate this structure';isolateButton.setAttribute('aria-pressed',String(state.flowIsolate));root.querySelector('[data-h3-action="flow-back"]').disabled=state.flowStep===0;root.querySelector('[data-h3-action="flow-next"]').disabled=state.flowStep===F.itinerary.length-1;const q=F.flow(sample,stop.edgeId),v=sample.valves?.[stop.edgeId],bulk=flowPanel.querySelector('[data-h3-inset-bulk]');if(bulk){bulk.dataset.modelEdge=stop.edgeId;bulk.dataset.flow=String(q);bulk.dataset.direction=q>0?'forward':q<0?'reverse':'none';bulk.innerHTML=Math.abs(q)>1e-9?'<path d="M'+(q>0?'34 88H270M260 81L270 88L260 95':'270 88H34M44 81L34 88L44 95')+'" stroke="white" stroke-width="2" fill="none"/>':'';}flowPanel.querySelector('[data-h3-flow-current]').textContent=(stop.edgeId==='pulmonaryBed'||stop.edgeId==='systemic')?'Bulk bed Q '+q.toFixed(1)+' mL/s; root Q '+sample.valves[stop.edgeId==='systemic'?'aortic':'pulmonary'].flow.toFixed(1)+' ('+(sample.valves[stop.edgeId==='systemic'?'aortic':'pulmonary'].open?'open':'closed')+'). Arterial reservoir feeds the bed.':v?'Valve Q '+q.toFixed(1)+' mL/s · '+(v.open?'open, forward':'closed, zero passage')+' · ΔP '+v.gradient.toFixed(2)+' mmHg':stop.edgeId==='pulmonaryReturn'&&q<0?'PV return Q '+q.toFixed(1)+' mL/s · reverse now: LA pressure exceeds pulmonary venous pressure. Uncalibrated lumped waveform.':'Current '+stop.edgeId+' Q '+q.toFixed(1)+' mL/s · '+(q<0?'reverse':'forward');
+    root.querySelectorAll('[data-h3-chamber]').forEach(b=>b.setAttribute('aria-pressed',String(!root.classList.contains('h3-awaiting-answer')&&b.dataset.h3Chamber===state.chamberFocus)));const toggle=root.querySelector('[data-h3-action="trace-blood"]');toggle.setAttribute('aria-pressed',String(state.flowTracing));if(!toggle.dataset.heartTopic&&toggle.textContent!==(state.flowTracing?'End trace':'Trace blood'))toggle.textContent=state.flowTracing?'End trace':'Trace blood';const flowPanel=root.querySelector('[data-h3-flow-panel]');flowPanel.hidden=!state.flowTracing;if(!state.flowTracing){delete flowPanel.dataset.signature;return;}
+    const stop=F.step(state.flowStep);flowPanel.dataset.kind=stop.kind;const signature=stop.id;
+    if(flowPanel.dataset.signature!==signature){
+      flowPanel.dataset.signature=signature;
+      const lesson=window.HeartLearning;
+      const toolbar=root.querySelector('[data-h3-flow-toolbar]');
+      if(!toolbar.firstChild){
+        toolbar.innerHTML='<div class="h3-flow-controls">'+button('← Previous','flow-back')+button('Next stop →','flow-next')+
+          button('Play beat','flow-pause')+button('Isolate','flow-isolate','aria-pressed="false"')+
+          '<label><span data-flow-count></span><select data-h3-flow-stop>'+
+          F.itinerary.map((p,i)=>'<option value="'+i+'">'+(i+1)+'. '+esc(lesson?.flowName?.(p)||p.label)+'</option>').join('')+
+          '</select></label></div>';
+        toolbar.querySelector('select').onchange=asFrame(e=>{state.flowStep=Number(e.target.value);applyTrace();});
+      }
+      toolbar.querySelector('select').value=state.flowStep;
+      toolbar.querySelector('[data-flow-count]').textContent='Stop '+(state.flowStep+1)+' of '+F.itinerary.length;
+      toolbar.querySelector('[data-h3-action="flow-back"]').disabled=state.flowStep===0;
+      toolbar.querySelector('[data-h3-action="flow-next"]').disabled=state.flowStep===F.itinerary.length-1;
+      flowPanel.innerHTML='<div class="h3-flow-description"><div><strong data-flow-name aria-live="polite">'+esc(stop.label)+
+        '</strong><p data-flow-intro></p><p data-h3-flow-current></p></div>'+
+        (stop.kind==='heart'?'':'<div class="h3-exchange-inset">'+exchangeInset(stop.kind)+'</div>')+'</div>'+
+        (lesson?.presentFlow?'<details class="heart-tools" data-flow-predict><summary>Where does blood go next?</summary>'+
+        '<div class="heart-destinations"></div><div role="status"></div></details>':'')+
+        '<details class="heart-tools"><summary>How to read the flow</summary>'+
+        '<p>Blue means less oxygen and red means more. The route spans many beats. Play beat changes the heart’s timing. Next stop moves you along the route.</p>'+
+        '<p>The paths and vessel branches are illustrative. Both venae cavae share one combined reading. The white arrow follows the blood in the capillary diagrams. Only the gases cross the wall.</p></details>';
+      lesson?.presentFlow?.(flowPanel,stop,state.flowStep,F.itinerary);
+    }
+    const isolateButton=root.querySelector('[data-h3-action="flow-isolate"]');
+    const isolateLabel=state.flowIsolate?'Show all':'Isolate';
+    if(isolateButton.textContent!==isolateLabel){
+      isolateButton.textContent=isolateLabel;
+      isolateButton.setAttribute('aria-pressed',String(state.flowIsolate));
+    }
+    const playButton=root.querySelector('[data-h3-action="flow-pause"]'),playLabel=state.playing?'Pause beat':'Play beat';
+    if(playButton.textContent!==playLabel)playButton.textContent=playLabel;
+    const q=F.flow(sample,stop.edgeId),v=sample.valves?.[stop.edgeId],bulk=flowPanel.querySelector('[data-h3-inset-bulk]');
+    const direction=q>0?'forward':q<0?'reverse':'none';
+    if(bulk){
+      bulk.dataset.modelEdge=stop.edgeId;
+      bulk.dataset.flow=String(q);
+      if(bulk.dataset.direction!==direction){
+        bulk.dataset.direction=direction;
+        bulk.innerHTML=Math.abs(q)>1e-9?'<path d="M'+(q>0?'34 88H270M260 81L270 88L260 95':'270 88H34M44 81L34 88L44 95')+'" stroke="white" stroke-width="2" fill="none"/>':'';
+      }
+    }
+    const rate=q.toFixed(1)+' mL/s';
+    let reading;
+    if(stop.edgeId==='pulmonaryBed'||stop.edgeId==='systemic'){
+      const out=sample.valves[stop.edgeId==='systemic'?'aortic':'pulmonary'];
+      reading='Capillary flow '+rate+' · '+direction+'. '+
+        (out.open?'The outflow valve is open.':'Elastic recoil of the arteries sustains flow while the outflow valve is closed.');
+    }else if(v){
+      const where=stop.edgeId===stop.structure?'Valve':(['lv','rv'].includes(stop.structure)?'Outlet valve':'Inlet valve');
+      reading=where+(v.open?' open · ':' closed · ')+rate+' · Pressure difference '+v.gradient.toFixed(1)+' mmHg';
+    }else{
+      reading=(stop.edgeId==='pulmonaryReturn'?'Pulmonary venous return ':'Venous return ')+rate+' · '+direction;
+      if(stop.edgeId==='pulmonaryReturn'&&q<0)reading+='. In this model, left atrial pressure briefly exceeds pulmonary venous pressure.';
+    }
+    flowPanel.querySelector('[data-h3-flow-current]').textContent=reading;
   }
   function updateScaleContext(){
     const panel=root.querySelector('[data-h3-scale-context]');panel.hidden=!state.route;root.classList.toggle('h3-micro-active',!!state.route);updateSettingsForRoute();if(!state.route||!window.HeartV3Explorer||!state.stage)return;
@@ -258,7 +396,7 @@
     const valves=root.querySelector('[data-h3-valves]');
     if(valves)['mitral','tricuspid','aortic','pulmonary'].forEach(id=>{let row=valves.querySelector('[data-h3-valve="'+id+'"]');if(!row){row=document.createElement('tr');row.dataset.h3Valve=id;row.innerHTML='<th>'+esc(names[id])+'<small>'+paths[id]+'</small></th><td></td><td></td><td></td>';valves.append(row);}const v=sample.valves[id];row.cells[1].textContent=v.open?'Open':'Closed';row.cells[2].textContent=v.gradient.toFixed(2);row.cells[3].textContent=v.flow.toFixed(2);});
     updateMetrics();
-    updateCellularTeaching();updateMarkers();if(!renderer)updateLabel();if(state.fallback)renderFallback();
+    updateCellularTeaching();updateMarkers();learning?.sync(state,sample,courseWallHighlight);if(!renderer)updateLabel();if(state.fallback||root.classList.contains('h3-preparing'))renderFallback();
   }
   function updatePhaseClock() {
     const el=root.querySelector('[data-h3-clock]');
@@ -294,13 +432,73 @@
     else{panel.innerHTML='<strong data-h3-cellular-now>'+esc(event.now)+'</strong><p class="h3-event-order">Just: '+esc(event.just)+'<br>Next: '+esc(event.next)+'</p><p>Electrical activation precedes calcium release and tension. Calcium removal supports relaxation.</p><p class="h3-caption">'+esc(event.limits)+'</p>';pocket.textContent=(state.teachingTrace==='cell-voltage'?'Membrane '+event.ventricularVoltage.toFixed(0)+' mV':event.now);}
     panel.dataset.h3CellularPhase=event.phase;
   }
+  const eventsOnPaper={
+    'SA-node':['Before P','The SA node fires. Its own signal is too small to form a visible wave on a surface EKG.'],
+    'atrial-propagation':['P wave','The atria depolarize. Atrial contraction follows the electrical signal.'],
+    'AV-delay':['PR segment','The impulse slows in the AV node. The PR interval includes the P wave and this segment.'],
+    'His-bundle':['PR segment','The impulse enters the bundle of His. There is no separate His wave on this tracing.'],
+    'bundle-branches':['QRS complex','The branches conduct the impulse rapidly. The QRS records ventricular muscle depolarization.'],
+    'Purkinje-myocardium':['QRS complex','Purkinje fibers spread the impulse through ventricular muscle. Pressure begins to rise after activation.'],
+    'ventricular-plateau':['ST segment','Most ventricular cells remain depolarized. The tracing can look flat while the heart is pumping.'],
+    'ventricular-repolarization':['T wave','Ventricular cells repolarize. This electrical recovery is distinct from the muscle relaxing.'],
+    'diastolic-recovery':['TP segment','The ventricles fill between beats. The next P wave marks the next atrial depolarization.']
+  };
   function buildTeachingTrace() {
-    if(!model)return;state.teachingTrace=state.stage==='routeC.nodal'?'nodal-voltage':state.stage==='routeC.ventricular'?'cell-voltage':'ecg';
-    const d={id:'ecg',title:'ECG and the conduction cycle',unit:'mV · illustrative',range:[-.4,1.2],lines:[['Surface ECG','#b4e794',s=>s.ecg.voltage]]},[min,max]=d.range,x=s=>40+s.cycleTime/model.period*304,y=v=>112-(v-min)/(max-min)*90,host=root.querySelector('[data-h3-teaching-plot]');
-    host.innerHTML='<figure class="h3-teaching-figure"><figcaption>'+d.title+' <span>'+d.unit+'</span></figcaption><svg viewBox="0 0 360 150" role="img" aria-label="Illustrative surface ECG synchronized with conduction and the heart cycle"><path d="M40 20V112H344" fill="none" stroke="#7690a1"/><text x="2" y="26">1.2</text><text x="2" y="116">−0.4</text><text x="40" y="144">0 s</text><text x="344" y="144" text-anchor="end">'+model.period.toFixed(2)+' s</text><path class="h3-curve" d="'+seriesPath(model.samples,d.lines[0][2],x,y)+'" fill="none" stroke="#b4e794" stroke-width="2.5"/><circle data-h3-dot r="4" fill="#b4e794"/><line data-h3-marker y1="20" y2="112" stroke="white" stroke-dasharray="3 3"/></svg><p class="h3-caption">Electrical activity comes before the corresponding contraction. Use ECG Waves & Intervals for paper measurement and landmarks.</p></figure>';
-    teachingPlotRecord={definition:d,element:host,x,y};
+    if(!model)return;
+    state.teachingTrace=state.stage==='routeC.nodal'?'nodal-voltage':state.stage==='routeC.ventricular'?'cell-voltage':'ecg';
+    const d={id:'ecg',title:'One beat on the EKG',unit:'mV · illustrative',range:[-.4,1.2],lines:[['Surface ECG','#b4e794',s=>s.ecg.voltage]]};
+    const [min,max]=d.range,host=root.querySelector('[data-h3-teaching-plot]');
+    const at=t=>36+t/model.period*312,x=s=>at(s.cycleTime),y=v=>102-(v-min)/(max-min)*76;
+    const {pStart,pEnd,qrsStart,qrsEnd,tStart,tEnd}=model.samples[0].electrical;
+    const spans={P:[pStart,pEnd],PR:[pEnd,qrsStart],QRS:[qrsStart,qrsEnd],ST:[qrsEnd,tStart],T:[tStart,tEnd]};
+    const labels=['P','QRS','T'].map((part,i)=>{
+      const [start,end]=spans[part];
+      return '<text data-wave="'+part+'" text-anchor="middle" x="'+at((start+end)/2)+'" y="'+[54,19,47][i]+'">'+part+'</text>';
+    }).join('');
+    host.innerHTML='<figure class="h3-teaching-figure"><figcaption>'+d.title+' <span>Illustration · mV</span></figcaption>'+
+      '<svg viewBox="0 0 360 126" data-signal-paper tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="'+
+      Math.round(model.period*1000)+'" aria-label="Pause the EKG. Left and right arrows step through the signal.">'+
+      '<rect data-signal-band y="2" height="102" rx="5" fill="#6e64b8" fill-opacity=".38"/>'+
+      '<path d="M36 24V103H348 M36 '+y(0)+'H348" fill="none" stroke="#6a869a" stroke-width="1"/>'+
+      '<text x="1" y="31">1.2</text><text x="18" y="'+(y(0)+5)+'">0</text>'+
+      '<text x="36" y="121">0 s</text><text x="348" y="121" text-anchor="end">'+model.period.toFixed(2)+' s</text>'+
+      '<line data-h3-marker y1="22" y2="103" stroke="#fcfaff" stroke-dasharray="3 3"/>'+
+      '<path class="h3-curve" d="'+seriesPath(model.samples,d.lines[0][2],x,y)+'" fill="none" stroke="#b4e794" stroke-width="2.5"/>'+
+      '<circle data-h3-dot r="4" fill="white" stroke="#20384e"/>'+labels+'</svg>'+
+      '<div class="heart-signal-caption"><strong data-signal-landmark></strong><span data-signal-explanation></span></div></figure>';
+    const paper=host.querySelector('svg'),band=host.querySelector('[data-signal-band]');
+    const name=host.querySelector('[data-signal-landmark]'),explain=host.querySelector('[data-signal-explanation]');
+    paper.addEventListener('click',asFrame(event=>{
+      const matrix=paper.getScreenCTM();
+      if(!matrix)return;
+      const p=paper.createSVGPoint();p.x=event.clientX;p.y=event.clientY;
+      const target=spans[event.target.dataset?.wave];
+      pauseElectricalAt(target?(target[0]+target[1])/2:(p.matrixTransform(matrix.inverse()).x-36)/312*model.period);
+    }));
+    paper.addEventListener('keydown',asFrame(event=>{
+      if(!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
+      event.preventDefault();event.stopPropagation();
+      if(event.key==='Home')pauseElectricalAt(0);
+      else if(event.key==='End')pauseElectricalAt(model.period);
+      else nextElectricalStage(['ArrowLeft','ArrowDown'].includes(event.key)?-1:1);
+    }));
+    let seen='';
+    function markEvent(s){
+      const stage=s.electrical.stage,ms=Math.round(s.cycleTime*1000);
+      const [title,message]=eventsOnPaper[stage]||[s.ecg.part,''];
+      if(seen!==stage){
+        seen=stage;
+        const [start,end]=spans[s.ecg.part]||(s.cycleTime<pStart?[0,pStart]:[tEnd,model.period]);
+        band.setAttribute('x',at(start));band.setAttribute('width',at(end)-at(start));
+        name.textContent=title;explain.textContent=message;
+      }
+      paper.setAttribute('aria-valuenow',ms);
+      paper.setAttribute('aria-valuetext',title+', '+ms+' milliseconds');
+    }
+    teachingPlotRecord={definition:d,element:host,x,y,markEvent};
+    if(sample)markEvent(sample);
   }
-  function updateMarkers() {for(const record of [...plotRecords,teachingPlotRecord].filter(Boolean)){const x=record.x(sample);const line=record.element.querySelector('[data-h3-marker]');if(line){line.setAttribute('x1',x);line.setAttribute('x2',x);}record.element.querySelectorAll('[data-h3-dot]').forEach((dot,i)=>{dot.setAttribute('cx',x);dot.setAttribute('cy',record.y(record.definition.lines[i][2](sample)));});}root.querySelector('[data-h3-teaching-plot]').classList.toggle('h3-concealed',!state.curves);root.querySelector('.h3-live-trace').hidden=!!state.route||state.conductionView==='off';}
+  function updateMarkers() {if(state.conductionView!=='off'&&!state.route)teachingPlotRecord?.markEvent(sample);for(const record of [...plotRecords,teachingPlotRecord].filter(Boolean)){const x=record.x(sample);const line=record.element.querySelector('[data-h3-marker]');if(line){line.setAttribute('x1',x);line.setAttribute('x2',x);}record.element.querySelectorAll('[data-h3-dot]').forEach((dot,i)=>{dot.setAttribute('cx',x);dot.setAttribute('cy',record.y(record.definition.lines[i][2](sample)));});}root.querySelector('[data-h3-teaching-plot]').classList.toggle('h3-concealed',!state.curves);root.querySelector('.h3-live-trace').hidden=!!state.route||state.conductionView==='off';}
   function updateLabel() {
     const layer=root.querySelector('[data-h3-label-layer]'),key=root.querySelector('[data-h3-detail-key]');
     if(!state.labels){layer.hidden=true;if(key)key.hidden=true;return;}
@@ -316,18 +514,92 @@
       const endpointX=compact?markerX:left+100,endpointY=compact?markerY:top+22;
       layer.hidden=false;layer.innerHTML=(selected.leader===false?'':'<svg aria-hidden="true" viewBox="0 0 '+w+' '+h+'"><line x1="'+x+'" y1="'+y+'" x2="'+endpointX+'" y2="'+endpointY+'" stroke="#07131e" stroke-width="'+(state.leaderWidth+3)+'"/><line x1="'+x+'" y1="'+y+'" x2="'+endpointX+'" y2="'+endpointY+'" stroke="white" stroke-width="'+state.leaderWidth+'"/><circle data-h3-identity-anchor cx="'+x+'" cy="'+y+'" r="8" fill="none" stroke="white" stroke-width="2.5"/></svg>')+(compact?'<span class="h3-detail-marker" style="left:'+(markerX-16)+'px;top:'+(markerY-16)+'px" aria-label="'+esc(selected.name)+'">'+selected.number+'</span>':'<span class="h3-selected-label" style="left:'+left+'px;top:'+top+'px;max-width:220px">'+selected.number+'. '+esc(selected.name)+'</span>');return;
     }
-    if(key)key.hidden=true;if(state.route||renderer){layer.hidden=true;return;}
+    if(key)key.hidden=true;if(state.route||renderer||root.classList.contains('h3-preparing')||(state.fallback&&window.HeartDiagram)){layer.hidden=true;return;}
     layer.hidden=false;layer.innerHTML='<span class="h3-selected-label">'+esc(names[state.selected]||state.selected)+' · '+(state.fallback?'2D reference':'source selection')+'</span>';
   }
 
-  function renderFallback() {if(!sample)return;const host=root.querySelector('[data-h3-fallback]');if(state.route&&detail){host.innerHTML=detail.diagram();return;}const chambers=[['ra',130,75,'#789bdf'],['rv',130,225,'#789bdf'],['la',355,75,'#df849b'],['lv',355,225,'#df849b']];host.innerHTML='<svg viewBox="0 0 480 360" role="img" aria-label="Four chamber teaching diagram synchronized to numerical state"><text x="20" y="20">Patient right</text><text x="340" y="20">Patient left</text>'+chambers.filter(([id])=>!state.hiddenStructures.includes(id)&&(!state.isolatedStructure||id===state.isolatedStructure)).map(([id,x,y,color])=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+(42+sample.chambers[id].volume*.15)+'" ry="'+(29+sample.chambers[id].volume*.18)+'" fill="'+color+'" fill-opacity=".3" stroke="'+color+'" stroke-width="3"/><text x="'+x+'" y="'+y+'" text-anchor="middle">'+id.toUpperCase()+' · '+sample.chambers[id].volume.toFixed(0)+' mL</text>').join('')+['tricuspid','mitral','pulmonary','aortic'].filter(id=>!state.hiddenStructures.includes(id)&&(!state.isolatedStructure||id===state.isolatedStructure)).map((id,i)=>{const x={tricuspid:130,mitral:355,pulmonary:70,aortic:410}[id],y=['tricuspid','mitral'].includes(id)?145:275;return '<rect x="'+(x-32)+'" y="'+(y-9)+'" width="64" height="18" rx="5" fill="'+(sample.valves[id].open?'#85cfa0':'#dfac75')+'"/><text x="'+x+'" y="'+(y+24)+'" text-anchor="middle">'+id+' '+(sample.valves[id].open?'open':'closed')+'</text>';}).join('')+'<path d="M130 110V175 M355 110V175 M90 245L55 305 M395 245L430 305" fill="none" stroke="#eee" stroke-width="3"/><text x="30" y="330">RV → pulmonary artery → lungs</text><text x="245" y="350">LV → aorta → body</text></svg><p>2D teaching diagram · selected '+esc(names[state.selected]||state.selected)+(state.isolatedStructure?' · isolated':state.hiddenStructures.includes(state.selected)?' · hidden':'')+'. Chamber-cavity area is illustrative. Left/right phase, all four valves, conduction and every microscopic route remain available.</p>';}
-  function showFallback(reason) {state.fallback=true;if(renderer){savedCamera=renderer.snapshot();savedDetailCamera=renderer.inspect().detail?savedCamera:null;}renderer?.dispose();renderer=null;detailOwner=null;root.querySelector('[data-h3-render-host]').hidden=true;root.querySelector('[data-h3-fallback]').hidden=false;explorer?.setFallback?.(true);status(reason||'Text / 2D mode. Routes retain their source and return snapshot.');sync();}
+  function renderFallback() {if(!sample)return;const host=root.querySelector('[data-h3-fallback]');if(state.route&&detail){host.innerHTML=detail.diagram();return;}
+    if(window.HeartDiagram){window.HeartDiagram.render(host,state,sample,names,select);return;}
+    const chambers=[['ra',130,75,'#789bdf'],['rv',130,225,'#789bdf'],['la',355,75,'#df849b'],['lv',355,225,'#df849b']];host.innerHTML='<svg viewBox="0 0 480 360" role="img" aria-label="Four chamber teaching diagram synchronized to numerical state"><text x="20" y="20">Patient right</text><text x="340" y="20">Patient left</text>'+chambers.filter(([id])=>!state.hiddenStructures.includes(id)&&(!state.isolatedStructure||id===state.isolatedStructure)).map(([id,x,y,color])=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+(42+sample.chambers[id].volume*.15)+'" ry="'+(29+sample.chambers[id].volume*.18)+'" fill="'+color+'" fill-opacity=".3" stroke="'+color+'" stroke-width="3"/><text x="'+x+'" y="'+y+'" text-anchor="middle">'+id.toUpperCase()+' · '+sample.chambers[id].volume.toFixed(0)+' mL</text>').join('')+['tricuspid','mitral','pulmonary','aortic'].filter(id=>!state.hiddenStructures.includes(id)&&(!state.isolatedStructure||id===state.isolatedStructure)).map((id,i)=>{const x={tricuspid:130,mitral:355,pulmonary:70,aortic:410}[id],y=['tricuspid','mitral'].includes(id)?145:275;return '<rect x="'+(x-32)+'" y="'+(y-9)+'" width="64" height="18" rx="5" fill="'+(sample.valves[id].open?'#85cfa0':'#dfac75')+'"/><text x="'+x+'" y="'+(y+24)+'" text-anchor="middle">'+id+' '+(sample.valves[id].open?'open':'closed')+'</text>';}).join('')+'<path d="M130 110V175 M355 110V175 M90 245L55 305 M395 245L430 305" fill="none" stroke="#eee" stroke-width="3"/><text x="30" y="330">RV → pulmonary artery → lungs</text><text x="245" y="350">LV → aorta → body</text></svg><p>2D teaching diagram · selected '+esc(names[state.selected]||state.selected)+(state.isolatedStructure?' · isolated':state.hiddenStructures.includes(state.selected)?' · hidden':'')+'. Chamber-cavity area is illustrative. Left/right phase, all four valves, conduction and every microscopic route remain available.</p>';}
+  function showFallback(reason) {prepareView(false);state.fallback=true;if(renderer){savedCamera=renderer.snapshot();savedDetailCamera=renderer.inspect().detail?savedCamera:null;}renderer?.dispose();renderer=null;detailOwner=null;root.querySelector('[data-h3-render-host]').hidden=true;root.querySelector('[data-h3-fallback]').hidden=false;explorer?.setFallback?.(true);status(reason||'Text / 2D mode. Routes retain their source and return snapshot.');sync();}
+  // A lesson change can update the camera, overlays, cut planes and model.
+  // Keep each update in order but draw the completed frame just once.
+  function together(fn){return renderer?.batchUpdate?renderer.batchUpdate(fn):fn();}
+  function asFrame(fn){return (...args)=>together(()=>fn(...args));}
+  function prepareView(ready){
+    const pending=ready&&!state.fallback&&!state.route&&!!window.HeartDiagram;
+    root.classList.toggle('h3-preparing',pending);
+    setUI('[data-h3-preparing]','hidden',!pending);
+    if(!pending)return;
+    root.querySelector('[data-h3-render-host]').hidden=true;
+    root.querySelector('[data-h3-fallback]').hidden=false;
+    renderFallback();updateLabel();
+  }
+  function keepDiagram(){
+    if(!active||!model)return;
+    generation++;
+    showFallback('Interactive illustration. Retry 3D to load the atlas.');
+  }
   async function mountRenderer(ctx) {
-    const current=()=>!ctx||ctx.isCurrent();const token=++generation;if(!active||!current())return;
-    if(renderer){savedCamera=renderer.snapshot();savedDetailCamera=renderer.inspect().detail?savedCamera:null;renderer.dispose();renderer=null;detailOwner=null;}
-    status('Loading local anatomy… Text and phase stepping are ready.');
-    try {if(!window.EcgThree)await script('ecg-study/vendor/three-gltf.min.js');await script('heart-study-v3/anatomy.js');await script('heart-study-v3/vendor/shape-utils.min.js');await script('heart-study-v3/tissue-sections.js');await script('heart-study-v3/sourced-anatomy.js');await script('heart-study-v3/assets/source-geometry.js');await script('heart-study-v3/renderer.js');if(token!==generation||!active||!current())return;const host=root.querySelector('[data-h3-render-host]');host.hidden=false;renderer=await window.HeartV3Renderer.mount(host,{onSelect:id=>select(id),onRender:()=>{if(active)updateLabel();},onCameraChange:()=>{if(active)updateSceneCaption();},onError:message=>{savedCamera=renderer?.snapshot()||savedCamera;showFallback(message);},controls:controls()});if(token!==generation||!active||!current()){renderer?.dispose();renderer=null;return;}renderer.setFlowModel?.(model);renderer.setWallHighlight(courseWallHighlight);if(savedCamera)renderer.restoreSnapshot(savedCamera);renderer.setMode(state.mode);renderer.select(state.selected,false);renderer.restore();state.hiddenStructures.forEach(id=>renderer.hide(id));if(state.isolatedStructure)renderer.isolate(state.isolatedStructure);state.fallback=false;root.querySelector('[data-h3-fallback]').hidden=true;explorer?.setFallback?.(false);if(state.flowTracing){const stop=window.HeartV3Flow.step(state.flowStep);renderer.setTraceStep?.({structure:stop.structure,structures:stop.structures,edgeId:stop.edgeId,isolate:state.flowIsolate});}if(state.route){await ensureDetail(ctx);if(!current())return;if(savedDetailCamera)renderer?.restoreSnapshot(savedDetailCamera);}updateSettings();sync();status('Heart ready · '+state.parameters.heartRate+' beats/min · '+model.period.toFixed(3)+' s per beat at 1×.');}
-    catch(e){if(token===generation&&active&&current())showFallback('3D unavailable: '+e.message+'. Complete text / 2D lessons are ready; use Retry 3D.');}
+    const token=++generation;
+    const current=()=>token===generation&&active&&(!ctx||ctx.isCurrent());
+    if(!current())return;
+    if(renderer){
+      savedCamera=renderer.snapshot();savedDetailCamera=renderer.inspect().detail?savedCamera:null;
+      renderer.dispose();renderer=null;detailOwner=null;
+    }
+    prepareView(true);
+    status('Loading local anatomy… You can already step through the beat.');
+    try {
+      // Give the interactive illustration a paint before decoding the atlas.
+      if(!document.hidden&&root.classList.contains('h3-preparing')){
+        await new Promise(resolve=>{
+          const timeout=setTimeout(resolve,120);
+          requestAnimationFrame(()=>{clearTimeout(timeout);setTimeout(resolve,0);});
+        });
+      }
+      if(!current())return;
+      if(!window.EcgThree)await script('ecg-study/vendor/three-gltf.min.js');
+      for(const file of ['anatomy.js','vendor/shape-utils.min.js','tissue-sections.js',
+                       'sourced-anatomy.js','assets/source-geometry.js','renderer.js']){
+        if(!current())return;
+        await script('heart-study-v3/'+file);
+      }
+      if(!current())return;
+      const host=root.querySelector('[data-h3-render-host]');
+      host.hidden=false;
+      const mounted=await window.HeartV3Renderer.mount(host,{
+        onSelect:id=>select(id),onRender:()=>{if(active)updateLabel();},
+        onCameraChange:()=>{if(active)updateSceneCaption();},
+        onError:message=>{savedCamera=renderer?.snapshot()||savedCamera;showFallback(message);},
+        controls:controls()
+      });
+      if(!current()){mounted.dispose();return;}
+      renderer=mounted;
+      together(()=>{
+        renderer.setFlowModel?.(model);renderer.setWallHighlight(courseWallHighlight);
+        if(savedCamera)renderer.restoreSnapshot(savedCamera);
+        renderer.setMode(state.mode);renderer.select(state.selected,false);renderer.restore();
+        state.hiddenStructures.forEach(id=>renderer.hide(id));
+        if(state.isolatedStructure)renderer.isolate(state.isolatedStructure);
+        state.fallback=false;prepareView(false);
+        root.querySelector('[data-h3-fallback]').hidden=true;
+        explorer?.setFallback?.(false);
+        if(state.flowTracing)frameTrace(window.HeartV3Flow.step(state.flowStep));
+        if(!state.route){updateSettings();sync();}
+      });
+      if(state.route){
+        await ensureDetail(ctx);
+        if(!current())return;
+        together(()=>{
+          if(savedDetailCamera&&state.route)renderer?.restoreSnapshot(savedDetailCamera);
+          updateSettings();sync();
+        });
+      }
+      status('Heart ready · '+state.parameters.heartRate+' beats/min · '+model.period.toFixed(3)+' s per beat at 1×.');
+    }catch(e){
+      if(current())showFallback('3D is unavailable. '+e.message+'. Use the interactive illustration or retry 3D.');
+    }
   }
   let routeNavigationContext=null;
   function routeNavigation(ctx,fn){const prior=routeNavigationContext;routeNavigationContext=ctx;try{return fn();}finally{routeNavigationContext=prior;}}
@@ -344,16 +616,16 @@
   function reveal() {const next=model.events.find(e=>e.type!=='phase'&&e.cycleTime>sample.cycleTime+0.00001)||model.events.find(e=>e.type!=='phase');const target=root.querySelector('[data-h3-rubric]');target.hidden=false;target.textContent='Next resolved valve event: '+next.valve+' '+(next.type==='valve-open'?'opens':'closes')+' at '+next.cycleTime.toFixed(3)+' s ('+next.side+'). Rubric: name the upstream and downstream compartments, compare their pressures, and explain forward opening or reverse-pressure closure. AV chordae restrain prolapse; they do not pull valves open. This is a self-check, not automatic free-text grading.';state.curves=true;state.labels=true;setUI('[data-h3-curves]','checked',true);updateSettings();sync();}
   function download(text,name) {const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),0);}
   function bindUI() {
-    root.querySelector('[data-h3-course-view]').addEventListener('change',e=>changeMode(e.target.value));
-    root.addEventListener('click',event=>{const b=event.target.closest('[data-h3-action]');if(!b)return;const a=b.dataset.h3Action;
+    root.querySelector('[data-h3-course-view]').addEventListener('change',asFrame(e=>changeMode(e.target.value)));
+    root.addEventListener('click',asFrame(event=>{const b=event.target.closest('[data-h3-action]');if(!b)return;const a=b.dataset.h3Action;
       if(a==='home')window.goHome();else if(a==='legacy'){close();window.CardiorespiratoryStudy?.open('heart');}else if(a==='lungs'){close();window.CardiorespiratoryStudy?.open('respiratory',{resume:true});}
-      else if(a==='node-select'){showRegisteredElectrical(b.dataset.h3NodeSelect);}else if(a==='node-cell'){enterRoute('routeC',b.dataset.h3CellStage);}else if(a==='node-answer'){const lesson=window.HeartV3Content.mainElectricalLessons.find(x=>x.key===state.electricalLesson),correct=Number(b.dataset.h3NodeAnswer)===lesson.answer;recordAttempt({id:lesson.key,route:'routeC',kind:'mechanism-choice',guided:true,result:correct?'correct':'retry'});root.querySelector('[data-h3-node-feedback]').textContent=(correct?'Correct. ':'Try again. ')+lesson.explain;}else if(a==='conduction-focus'){if(state.conductionView==='off'){state.conductionDisplay='full-pulse';state.conductionView='pulse';enableMainElectrical();}else{state.conductionView='off';state.bloodView='filled';courseWallHighlight=true;renderer?.setWallHighlight(true);}updateSettings();sync();}else if(a==='reset-view'){if(state.flowTracing)endTrace(true);state.hiddenStructures=[];state.isolatedStructure=null;renderer?.restore();renderer?.preset(!state.route&&['outflow','four-chamber'].includes(state.mode)?state.mode:'front');sync();}else if(a==='electrical-replay'){pause();seek(0);start();}else if(a==='electrical-next')nextElectricalStage();else if(a==='trace-blood'){state.flowTracing?endTrace(true):beginTrace();}else if(a==='flow-next')moveTrace(1);else if(a==='flow-back')moveTrace(-1);else if(a==='flow-pause')pause();else if(a==='flow-isolate'){state.flowIsolate=!state.flowIsolate;applyTrace();}else if(a==='cycle-group'){const group=window.HeartV3Course.groups.find(g=>g.id===b.dataset.h3CycleGroup);changeMode('four-chamber');selectPhase(group.phase);}else if(a==='chamber'){select(b.dataset.h3Chamber);sync();}else if(a==='chamber-focus'){if(!chamberOverview){if(state.mode!=='four-chamber'){state.mode='four-chamber';renderer?.preset('four-chamber');}chamberOverview={camera:renderer?.snapshot()||savedCamera,mode:state.mode,selected:state.selected,chamberFocus:state.chamberFocus,teachingTrace:state.teachingTrace};}renderer?.focus(state.chamberFocus);sync();}else if(a==='chamber-overview'){if(chamberOverview){const prior=chamberOverview;chamberOverview=null;state.mode=prior.mode;state.selected=prior.selected;state.chamberFocus=prior.chamberFocus;state.teachingTrace=prior.teachingTrace;renderer?.restoreSnapshot(prior.camera);setUI('[data-h3-teaching-trace]','value',state.teachingTrace);buildTeachingTrace();}else{state.mode='four-chamber';renderer?.preset('four-chamber');}updateSettings();sync();}else if(a==='toggle-labels'){state.labels=!state.labels;updateSettings();sync();}else if(a==='inspector'){state.inspectorOpen=!state.inspectorOpen;updateSettings();renderer?.refreshLayout();}else if(a==='inspect-valve'){select(b.dataset.h3InspectValve);changeMode('cutaway');renderer?.focus(state.selected);sync();}else if(a==='play'||a==='pocket-play')state.playing?pause():start();else if(a==='previous')nextPhase(-1);else if(a==='next'||a==='pocket-next')nextPhase(1);else if(a==='restart')seek(0);else if(a==='phase')selectPhase(b.dataset.h3Phase);else if(a==='event'){pause();seek(Number(b.dataset.h3EventTime));}
+      else if(a==='node-select'){showRegisteredElectrical(b.dataset.h3NodeSelect);}else if(a==='node-cell'){enterRoute('routeC',b.dataset.h3CellStage);}else if(a==='node-answer'){const lesson=window.HeartV3Content.mainElectricalLessons.find(x=>x.key===state.electricalLesson),correct=Number(b.dataset.h3NodeAnswer)===lesson.answer;recordAttempt({id:lesson.key,route:'routeC',kind:'mechanism-choice',guided:true,result:correct?'correct':'retry'});root.querySelector('[data-h3-node-feedback]').textContent=(correct?'Correct. ':'Try again. ')+lesson.explain;}else if(a==='conduction-focus'){if(state.conductionView==='off'){focusLesson('conduction');}else{state.conductionView='off';state.bloodView='filled';courseWallHighlight=false;renderer?.setWallHighlight(false);}updateSettings();sync();}else if(a==='reset-view'){if(state.flowTracing)endTrace(true);state.hiddenStructures=[];state.isolatedStructure=null;renderer?.restore();renderer?.preset(!state.route&&['outflow','four-chamber'].includes(state.mode)?state.mode:'front');sync();}else if(a==='electrical-replay'){pause();seek(0);start();}else if(a==='electrical-next')nextElectricalStage();else if(a==='electrical-previous')nextElectricalStage(-1);else if(a==='trace-blood'){state.flowTracing?endTrace(true):focusLesson('flow');}else if(a==='flow-next')moveTrace(1);else if(a==='flow-back')moveTrace(-1);else if(a==='flow-pause')state.playing?pause():start();else if(a==='flow-isolate'){state.flowIsolate=!state.flowIsolate;applyTrace();}else if(a==='cycle-group'){const group=window.HeartV3Course.groups.find(g=>g.id===b.dataset.h3CycleGroup);changeMode('four-chamber');selectPhase(group.phase);}else if(a==='chamber'){select(b.dataset.h3Chamber);sync();}else if(a==='chamber-focus'){if(!chamberOverview){if(state.mode!=='four-chamber'){state.mode='four-chamber';renderer?.preset('four-chamber');}chamberOverview={camera:renderer?.snapshot()||savedCamera,mode:state.mode,selected:state.selected,chamberFocus:state.chamberFocus,teachingTrace:state.teachingTrace};}renderer?.focus(state.chamberFocus);sync();}else if(a==='chamber-overview'){if(chamberOverview){const prior=chamberOverview;chamberOverview=null;state.mode=prior.mode;state.selected=prior.selected;state.chamberFocus=prior.chamberFocus;state.teachingTrace=prior.teachingTrace;renderer?.restoreSnapshot(prior.camera);setUI('[data-h3-teaching-trace]','value',state.teachingTrace);buildTeachingTrace();}else{state.mode='four-chamber';renderer?.preset('four-chamber');}updateSettings();sync();}else if(a==='toggle-labels'){state.labels=!state.labels;updateSettings();sync();}else if(a==='inspector'){state.inspectorOpen=!state.inspectorOpen;updateSettings();renderer?.refreshLayout();}else if(a==='inspect-valve'){select(b.dataset.h3InspectValve);if(!learning?.practicing()){changeMode('cutaway');renderer?.focus(state.selected);}sync();}else if(a==='play'||a==='pocket-play')state.playing?pause():start();else if(a==='previous')nextPhase(-1);else if(a==='next'||a==='pocket-next')nextPhase(1);else if(a==='restart')seek(0);else if(a==='phase')selectPhase(b.dataset.h3Phase);else if(a==='event'){pause();seek(Number(b.dataset.h3EventTime));}
       else if(a==='mode')changeMode(b.dataset.h3Mode);else if(a==='preset'){if(['opening','attachments'].includes(b.dataset.h3Preset)&&['aortic','pulmonary'].includes(state.selected)&&state.mode==='four-chamber')changeMode('outflow');renderer?.preset(b.dataset.h3Preset);sync();}else if(a==='focus'){if(['aortic','pulmonary'].includes(state.selected)&&state.mode==='four-chamber')changeMode('outflow');if(['mitral','tricuspid','aortic','pulmonary','papillary','chordae','annuli'].includes(state.selected)&&['exterior','whole'].includes(state.mode))changeMode('cutaway');renderer?.focus(state.selected);if(state.fallback)status('Focused 2D/text source: '+(names[state.selected]||state.selected)+'.');sync();}else if(a==='isolate'){state.isolatedStructure=state.selected;renderer?.isolate(state.selected);sync();}else if(a==='hide'){if(!state.hiddenStructures.includes(state.selected))state.hiddenStructures.push(state.selected);renderer?.hide(state.selected);sync();}else if(a==='restore'){state.hiddenStructures=[];state.isolatedStructure=null;renderer?.restore();sync();}
-      else if(a==='fallback'){savedCamera=renderer?.snapshot()||savedCamera;showFallback();}else if(a==='retry')mountRenderer();else if(a==='route')enterRoute(b.dataset.h3Route).catch(e=>status('Route could not load: '+e.message+'. Retry the route; gross/text controls remain available.'));else if(a==='fullscreen'){const stage=root.querySelector('[data-h3-teaching-shell]');if(document.fullscreenElement)document.exitFullscreen?.();else if(stage.requestFullscreen)stage.requestFullscreen().catch(()=>stage.classList.toggle('h3-expanded'));else stage.classList.toggle('h3-expanded');}
+      else if(a==='fallback')keepDiagram();else if(a==='retry')mountRenderer();else if(a==='route')enterRoute(b.dataset.h3Route).catch(e=>status('Route could not load: '+e.message+'. Retry the route; gross/text controls remain available.'));else if(a==='fullscreen'){const stage=root.querySelector('[data-h3-teaching-shell]');if(document.fullscreenElement)document.exitFullscreen?.();else if(stage.requestFullscreen)stage.requestFullscreen().catch(()=>stage.classList.toggle('h3-expanded'));else stage.classList.toggle('h3-expanded');}
       else if(a==='hide-cues'){state.curves=false;state.labels=false;setUI('[data-h3-curves]','checked',false);updateSettings();sync();}else if(a==='reveal')reveal();else if(a==='independent'||a==='guided'){recordAttempt({guided:a==='guided',result:'self-checked'});status('Recorded '+a+' self-check. Written explanations are not automatically scored.');}
       else if(a==='export')download(JSON.stringify(progress,null,2),'Heart-v3-progress.json');else if(a==='export-raw'){try{download(localStorage.getItem(KEY)||'', 'Heart-v3-preserved-storage.txt');}catch(_){status('Browser storage cannot be read.');}}
       else if(a==='import'){try{const parsed=JSON.parse(root.querySelector('[data-h3-import]').value);if(!validProgress(parsed))throw Error('Invalid Heart v3 schema, source version or attempt');localStorage.setItem(KEY,JSON.stringify(parsed));progress=parsed;progressCorrupt=false;progressError='';updateProgress();status('Validated Heart v3 progress imported.');}catch(e){status('Import rejected; stored progress was preserved. '+e.message);}}
-    });
+    }));
     root.querySelector('[data-h3-scrub]').addEventListener('input',e=>{const target=Number(e.target.value);pause();seek(target);});root.querySelector('[data-h3-speed]').addEventListener('change',e=>{state.playbackSpeed=Number(e.target.value);lastTimestamp=null;});root.querySelector('[data-h3-select]').addEventListener('change',e=>select(e.target.value));
     root.querySelector('[data-h3-search]').addEventListener('input',e=>{const term=e.target.value.toLowerCase();root.querySelectorAll('[data-h3-select] option').forEach(o=>o.hidden=!o.text.toLowerCase().includes(term));});
     for(const [selector,key] of [['[data-h3-rotation]','rotation'],['[data-h3-labels]','labels'],['[data-h3-curves]','curves']])root.querySelector(selector)?.addEventListener('change',e=>{state[key]=e.target.checked;updateSettings();sync();});
@@ -361,14 +633,14 @@
     root.querySelectorAll('[data-h3-pathway-display]').forEach(b=>b.addEventListener('click',()=>{state.conductionDisplay=b.dataset.h3PathwayDisplay;state.conductionView='pulse';enableMainElectrical(true);updateSettings();sync();}));root.querySelectorAll('[data-h3-electrical-select]').forEach(b=>b.addEventListener('click',()=>showRegisteredElectrical(b.dataset.h3ElectricalSelect)));root.querySelector('[data-h3-conduction-view]')?.addEventListener('change',e=>{state.conductionView=e.target.value;if(state.route)root.querySelector('[data-h3-return]')?.click();updateSettings();sync();});root.querySelector('[data-h3-blood-view]')?.addEventListener('change',e=>{state.bloodView=e.target.value;if(state.route)root.querySelector('[data-h3-return]')?.click();if(state.mode!=='four-chamber')changeMode('four-chamber');renderer?.setBloodView(state.bloodView);sync();});root.querySelector('[data-h3-inspector]').addEventListener('toggle',e=>{state.inspectorOpen=e.currentTarget.open;root.querySelector('[data-h3-action="inspector"]').setAttribute('aria-expanded',String(state.inspectorOpen));});root.querySelector('[data-h3-teaching-trace]')?.addEventListener('change',e=>{state.teachingTrace=e.target.value;buildTeachingTrace();sync();});
     root.querySelector('[data-h3-pv]')?.addEventListener('change',()=>{buildPlots();sync();});
     root.querySelector('[data-h3-parameters]')?.addEventListener('submit',e=>{e.preventDefault();const data=new FormData(e.currentTarget),p={};for(const [k,v] of data)p[k]=Number(v);try{rebuild(p).catch(err=>status(err.message));}catch(err){status(err.message);}});
-    root.addEventListener('keydown',e=>{if(e.defaultPrevented)return;if(e.key==='Escape'){root.querySelector('[data-h3-teaching-shell]').classList.remove('h3-expanded');state.rotation=false;updateSettings();sync();}if(e.target.matches('input,select,textarea,button'))return;if(e.code==='Space'){e.preventDefault();state.playing?pause():start();}else if(e.key==='ArrowRight'){e.preventDefault();nextPhase(1);}else if(e.key==='ArrowLeft'){e.preventDefault();nextPhase(-1);}});
+    root.addEventListener('keydown',e=>{if(e.defaultPrevented)return;if(e.key==='Escape'){root.querySelector('[data-h3-teaching-shell]').classList.remove('h3-expanded');state.rotation=false;updateSettings();sync();}if(e.target.matches('input,select,textarea,button,summary,a'))return;if(e.code==='Space'){e.preventDefault();state.playing?pause():start();}else if(e.key==='ArrowRight'){e.preventDefault();nextPhase(1);}else if(e.key==='ArrowLeft'){e.preventDefault();nextPhase(-1);}});
     root.addEventListener('webglcontextlost',e=>{e.preventDefault();savedCamera=renderer?.snapshot()||savedCamera;showFallback('WebGL context lost. The complete text / 2D route is active; Retry 3D restores location.');},true);
   }
   async function open(ctx) {
     ctx=typeof ctx?.isCurrent==='function'?ctx:null;const current=()=>!ctx||ctx.isCurrent();if(!current())return;window.goHome();active=true;document.body.classList.add('h3-active');document.documentElement.classList.add('h3-active');root.classList.remove('hidden');menu.classList.add('hidden');if(!root.firstChild)buildUI();updateSettings();const token=generation;
     try{if(!window.HeartV3Content)await script('heart-study-v3/content.js');if(!window.HeartV3Model)await script('heart-study-v3/model.js');if(!window.HeartV3Flow)await script('heart-study-v3/flow.js');if(!active||token!==generation||!current())return;if(!model)await rebuild(state.parameters);sync();if(state.fallback)showFallback();else await mountRenderer(ctx);if(!active||!current())return;if(state.route){const ex=await ensureExplorer(ctx);if(!current())return;if(ex&&!ex.inspect().active)routeNavigation(ctx,()=>ex.setRoute(state.route,state.stage?.split('.').pop()));}if(state.playing)start();window.scrollTo(0,0);}catch(e){if(!current())return;status('Heart v3 could not start: '+e.message+'. Retry from study modes.');}
   }
-  function close() {if(!active)return;active=false;document.body.classList.remove('h3-active');document.documentElement.classList.remove('h3-active');generation++;routeRequest++;cancelAnimationFrame(raf);raf=0;lastTimestamp=null;if(renderer){savedCamera=renderer.snapshot();savedDetailCamera=renderer.inspect().detail?savedCamera:null;}renderer?.dispose();renderer=null;detail?.dispose();detail=null;detailOwner=null;savedExplorer=explorer?.snapshot?.()||savedExplorer;explorer?.dispose();explorer=null;root.querySelector('[data-h3-explorer-host]')?.replaceChildren();root.classList.add('hidden');}
+  function close() {if(!active)return;prepareView(false);learning?.reset();active=false;document.body.classList.remove('h3-active');document.documentElement.classList.remove('h3-active');generation++;routeRequest++;cancelAnimationFrame(raf);raf=0;lastTimestamp=null;if(renderer){savedCamera=renderer.snapshot();savedDetailCamera=renderer.inspect().detail?savedCamera:null;}renderer?.dispose();renderer=null;detail?.dispose();detail=null;detailOwner=null;savedExplorer=explorer?.snapshot?.()||savedExplorer;explorer?.dispose();explorer=null;root.querySelector('[data-h3-explorer-host]')?.replaceChildren();root.classList.add('hidden');}
   function getState() {return JSON.parse(JSON.stringify(Object.assign({},state,{active,sample:model?model.sample(state.time):null,returnSnapshot:routeSnapshot})));}
   // A narrow scene adapter for the audio lesson. It owns no clock or storage.
   let guidedSignature=null,guidedAnchor=0,guidedPhaseWindow=null;
@@ -443,5 +715,5 @@
   launch.addEventListener('click',open);
   document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;lastTimestamp=null;}else if(active&&state.playing)start();});
   window.addEventListener('resize',()=>{if(active)sync();});
-  window.HeartV3Study={guided:{prepare:guidedPrepare,apply:guidedApply,capture:guidedCapture,restore:guidedRestore,pause:guidedPause},open,close,start,pause,seek,select,selectPhase,nextElectricalStage,changeParameters:rebuild,enterRoute,getState,getModel:()=>model,inspect,importProgress:text=>{const p=JSON.parse(text);if(!validProgress(p))throw Error('Invalid Heart v3 progress');localStorage.setItem(KEY,JSON.stringify(p));progress=p;progressCorrupt=false;progressError='';updateProgress();},exportProgress:()=>JSON.stringify(progress),recordAttempt};
+  window.HeartV3Study={focusLesson,guided:{prepare:guidedPrepare,apply:guidedApply,capture:guidedCapture,restore:guidedRestore,pause:guidedPause},open,close,start,pause,seek,select,selectPhase,nextElectricalStage,changeParameters:rebuild,enterRoute,getState,getModel:()=>model,inspect,importProgress:text=>{const p=JSON.parse(text);if(!validProgress(p))throw Error('Invalid Heart v3 progress');localStorage.setItem(KEY,JSON.stringify(p));progress=p;progressCorrupt=false;progressError='';updateProgress();},exportProgress:()=>JSON.stringify(progress),recordAttempt};
 }());

@@ -463,6 +463,7 @@ const EcgStudy = (() => {
           <p class="hint" style="margin:4px 0 0">Match each ECG shape with its name, electrical event, and heart location. Diagrams are schematic, not to anatomical scale.</p>
         </div>
         <div class="ecg-study-tools">
+          <button type="button" class="btn ghost" data-open-walkthrough>Read a rhythm strip</button>
           <button type="button" class="btn ghost" id="ecgThemeBtn">${state.theme === "dark" ? "Light theme" : "Dark theme"}</button>
           <button type="button" class="btn ghost" id="ecgStudyBack">← All study modes</button>
         </div>

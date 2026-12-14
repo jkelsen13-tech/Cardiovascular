@@ -73,7 +73,7 @@
   }
   function rebuildMechanics() { mechanics = RespiratoryMechanics.build({...state.breathing,ventilation:state.ventilation}); state.time = Math.min(state.time,mechanics.period); }
   const runtimeMemory = new Map(), sceneSnapshots = new Map();
-  let fallbackExplorer = null,sceneReady=Promise.resolve(),guidedRespSignature=null,guidedRespAnchor=0,guidedRespWindow=null,guidedRespOwner=null,guidedParked=null,guidedSuspendNavigation=null;
+  let lungDiagram=null, fallbackExplorer = null,sceneReady=Promise.resolve(),guidedRespSignature=null,guidedRespAnchor=0,guidedRespWindow=null,guidedRespOwner=null,guidedParked=null,guidedSuspendNavigation=null;
   let view = null,
     generation = 0,
     raf = 0,
@@ -167,6 +167,11 @@
     const remembered=options.resume&&runtimeMemory.get(system);
     if(remembered){Object.assign(state,remembered.state,{breathing:{...remembered.state.breathing}});atlasWanted=remembered.atlasWanted;rebuildMechanics();}
     else sceneSnapshots.delete(system);
+    // A link from the course targets the same airway in either renderer.
+    if(system==='respiratory'&&options.airwayLevel){
+      const id=options.airwayLevel;
+      sceneSnapshots.set(system,{journey:{id},featureId:options.landmark||null});
+    }
     menu.classList.add("hidden");
     root.classList.remove("hidden");
     render(options.guidedContext);
@@ -218,6 +223,58 @@
       return `<svg class="sim-diagram" viewBox="0 0 440 230" role="img" aria-label="Magnified schematic AV leaflet supports restrain prolapse"><path d="M80 45L180 80L220 55L260 80L360 45" fill="none" stroke="#ffc58f" stroke-width="8"/><path d="M180 80L170 165M220 55L170 165M220 55L280 165M260 80L280 165" stroke="#fff" stroke-width="3"/><path d="M150 190L170 150L190 190M260 190L280 150L300 190" fill="#c98487"/><text x="100" y="25">AV leaflets</text><text x="10" y="125">Chordae</text><text x="100" y="220">Papillary muscles: restraint</text></svg>`;
     return `<p>Use the labeled ${state.system === "heart" ? "wall and pericardial layer panel" : "airway or magnified exchange view"} below. This concept is not assigned to an unrelated atlas mesh.</p>`;
   }
+  // Establish one reading order for desktop, touch and keyboard. The moving
+  // renderer can unmount without detaching the fallback or the shared clock.
+  function arrangeBreathingStudy(){
+    const grid=root.querySelector('.sim-grid');
+    if(!grid)return;
+    grid.classList.add('airway-workspace');
+    const host=grid.querySelector('[data-organ-host]'),column=host.parentElement;
+    const sidebar=grid.children[1],tools=grid.querySelector('[data-load-breathing]').parentElement;
+    const loading=grid.querySelector('[data-load-status]');
+    const fallback=grid.querySelector('[data-fallback]');
+    const clock=grid.querySelector('[data-course-breathing]');
+    const capno=root.querySelector('[data-resp-clock]')?.closest('.sim-card');
+    const math=root.querySelector('[data-ventilation-form]')?.closest('.sim-card');
+    function group(label,content){
+      const box=document.createElement('details'),summary=document.createElement('summary');
+      box.className='airway-supplement';summary.textContent=label;
+      box.append(summary,...content);return box;
+    }
+    const buttons=tools.querySelectorAll('button');
+    const titles=['Moving model','Reference atlas','2D & text','Reload atlas'];
+    buttons.forEach((button,i)=>{button.textContent=titles[i];});
+    tools.classList.add('airway-displays');
+    loading.textContent='Loading breathing anatomy…';
+    column.prepend(loading);
+    column.append(tools);
+    const caption=document.createElement('p');
+    caption.className='airway-display-note';
+    caption.textContent='The reference atlas is a separate, larger 3D download. The text route works without 3D.';
+    column.append(caption);
+    grid.append(group('Find a structure',[sidebar]));
+    if(capno){
+      capno.classList.add('airway-capnography');
+      const title=capno.querySelector('h3');
+      title.textContent='Breathing & exhaled CO₂';
+      // A second set of transport controls belongs with the linked capnogram.
+      // The primary model controls and this graph operate the same clock.
+      clock.querySelector('h3').textContent='Step through the breath';
+      grid.append(clock,capno);
+      const cues=capno.querySelector('[data-cue]')?.closest('.sim-controls');
+      if(cues) {
+        const description=cues.nextElementSibling;
+        fallback.append(cues);
+        if(description?.tagName==='P')fallback.append(description);
+      }
+    }
+    if(math)grid.append(group('Calculate ventilation',[math]));
+    const row=root.querySelector('.sim-head .sim-controls');
+    row.prepend(row.querySelector('[data-home]'));
+    const links=root.querySelector('.sim-tabs');
+    links.querySelector('[data-tab="guided"]').textContent='Lessons';
+    links.querySelector('[data-tab="sources"]').textContent='Sources & progress';
+  }
   function anatomy() {
     return `<div class="sim-grid"><div><div class="sim-controls">${state.system === "respiratory" ? '<button data-load-breathing>Use moving 3D anatomy</button>' : ""}<button data-load-anatomy>Load ${state.system === "heart" ? "heart" : "optional lung"} reference anatomy</button><button data-unload-anatomy>Use 2D / text</button><button data-retry>Retry anatomy</button></div><p data-load-status role="status">Complete schematic lessons are available now. ${state.system === "respiratory" ? "Optional lung: 11.24 MB source, 378,963 triangles; device qualification pending." : ""}</p><div data-organ-host hidden></div><div data-fallback>${state.system === "heart" ? heartDiagram() : respiratoryDiagram() + '<div data-explorer-fallback></div><p data-explorer-breath-state role="status"></p>'}</div>${state.system === "respiratory" ? breathingControls() : ""}</div><div><label>Search structures <input type="search" data-search aria-label="Search simulator structures"></label><div class="sim-structure-list">${structures()
       .map(
@@ -258,6 +315,7 @@
     return `<section class="sim-card"><h3>Wall and pericardial cross-section</h3><span class="sim-badge">Magnified schematic · outside → inside</span>${layers.map((s) => `<label><input type="checkbox" data-layer="${s.id}" checked>Reveal ${s.displayName}</label><div class="sim-layer" data-layer-panel="${s.id}"><strong>${s.displayName}</strong> — ${s.text}</div>`).join("")}</section><section class="sim-card"><h3>AV support apparatus</h3><span class="sim-badge">Magnified schematic · no source rig</span>${inset("chordae")}<p>Chordae and papillary muscles resist prolapse; pressure gradients open the leaflets. These supports belong to AV valves, not semilunar valves.</p></section><section class="sim-card"><h3>Valve comparison</h3><label>Qualitative example <select data-valve-example><option>Normal</option><option>Stenosis</option><option>Regurgitation</option><option>Atresia</option></select></label><div data-valve-diagram></div><p>Tricuspid: three leaflets. Mitral/bicuspid: two leaflets. Aortic and pulmonary: three cusps each. These authored diagrams are not validated disease simulations.</p>${sourceLink("heart")}</section><section class="sim-card"><h3>Cardiac output lab</h3><p>No-regurgitation worked example: 120 − 50 = 70 mL/beat; 70 × 75 / 1000 = 5.25 L/min; 100 × 70 / 120 ≈ 58.3%.</p><form data-cardiac-form><div class="sim-controls"><label>EDV (mL) <input name="edv" type="number" value="120" step="any" required></label><label>ESV (mL) <input name="esv" type="number" value="50" step="any" required></label><label>HR (beats/min) <input name="hr" type="number" value="75" step="any" required></label><button>Calculate</button></div></form><p data-cardiac-result role="status"></p><p>Preload: filling/stretch before contraction. Afterload: opposing ejection load. Contractility: force at a given loading condition. Course reference ranges: SV 60–100 mL/beat, CO 4–8 L/min, EF 55–70% (supplied slide indicators 128, 130, 131; images not redistributed). These are study ranges, not diagnostic thresholds; preserved EF alone does not exclude heart failure.</p>${sourceLink("output")}</section>`;
   }
   function respiratoryDiagram() {
+    if(window.LungDiagram&&window.RespiratoryExplorer)return window.LungDiagram.markup();
     return `<div class="sim-controls"><button data-resp-view="whole">Whole organ</button><button data-resp-view="airway">Airway map</button><button data-resp-view="exchange">Magnified exchange</button></div><div data-resp-diagram></div>`;
   }
   function capnography() {
@@ -332,13 +390,15 @@
     stop();
     release();
     const learn = state.tab === "explore" || state.tab === "guided";
-    fallbackExplorer?.dispose(); fallbackExplorer = null;
-    root.innerHTML = `<header class="sim-head"><h2 tabindex="-1">${state.system === "heart" ? "Heart Simulator v2" : "Respiratory Simulator v2"}</h2><div class="sim-controls"><button data-text-size aria-pressed="${state.textScale === 2}">${state.textScale === 2 ? "Standard text" : "200% text"}</button>${state.system === "respiratory" && window.HeartV3Study ? '<button data-heart-v3-return>Resume Heart v3</button>' : ""}<button data-home>← All study modes</button></div></header><p class="sim-muted">Source-checked educational prototype · untimed study · ${state.system === "heart" ? "reference heart and supplementary schematics" : "integrated breathing anatomy, mechanics and magnified exchange; optional static reference"}</p><nav class="sim-tabs" aria-label="Simulator sections">${["explore", "guided", "practice", "sources"].map((t) => `<button data-tab="${t}" aria-pressed="${state.tab === t}">${{ explore: "Explore", guided: "Guided lesson", practice: "Practice", sources: "Sources and progress" }[t]}</button>`).join("")}</nav><p data-storage-status role="status">${esc(saveError)}</p>${state.tab === "sources" ? sources() : state.tab === "practice" ? practice() : `${state.tab === "guided" ? guided() : ""}${anatomy()}${state.system === "heart" ? heartTiming() + routePanel() + heartLab() : capnography() + ventilationLab()}`}`;
+    fallbackExplorer?.dispose(); fallbackExplorer = null; lungDiagram=null;
+    root.innerHTML = `<header class="sim-head"><h2 tabindex="-1">${state.system === "heart" ? "Heart Simulator v2" : "Lungs & airways"}</h2><div class="sim-controls"><button data-text-size aria-pressed="${state.textScale === 2}">${state.textScale === 2 ? "Standard text" : "200% text"}</button>${state.system === "respiratory" && window.HeartV3Study ? '<button data-heart-v3-return>Heart model</button>' : ""}<button data-home>← Study menu</button></div></header><p class="sim-muted">Source-checked educational prototype · untimed study · ${state.system === "heart" ? "reference heart and supplementary schematics" : "integrated breathing anatomy, mechanics and magnified exchange; optional static reference"}</p><nav class="sim-tabs" aria-label="Simulator sections">${["explore", "guided", "practice", "sources"].map((t) => `<button data-tab="${t}" aria-pressed="${state.tab === t}">${{ explore: "Explore", guided: "Guided lesson", practice: "Practice", sources: "Sources and progress" }[t]}</button>`).join("")}</nav><p data-storage-status role="status">${esc(saveError)}</p>${state.tab === "sources" ? sources() : state.tab === "practice" ? practice() : `${state.tab === "guided" ? guided() : ""}${anatomy()}${state.system === "heart" ? heartTiming() + routePanel() + heartLab() : capnography() + ventilationLab()}`}`;
     root.dataset.system = state.system;
     root.dataset.textScale = String(state.textScale);
     root.style.setProperty("--sim-text-scale", state.textScale);
     root.style.setProperty("--anatomy-font", 15 * state.textScale + "px");
+    if(learn&&state.system==='respiratory')arrangeBreathingStudy();
     bind();
+    if (learn&&state.system==='respiratory'&&window.RespiratoryExplorer)prepareLungIllustration();
     if (learn) {
       updateClock();
       updateRoute();
@@ -348,19 +408,78 @@
       else if (state.system === "respiratory") sceneReady=mountBreathing(ctx);
     }
   }
+  function prepareLungIllustration(){
+    const host=root.querySelector('[data-explorer-fallback]');
+    if(!host||fallbackExplorer)return;
+    fallbackExplorer=RespiratoryExplorer.mountFallback(host,{onChange:route=>{
+      if(view)return;
+      const snapshot=sceneSnapshots.get('respiratory')||{};
+      const changed=snapshot.journey?.id!==route.id||snapshot.journey?.segment!==route.segment;
+      // Preserve camera for the same stage, but do not restore a microscope
+      // camera onto the whole lung when the learner changed levels in 2D.
+      if(changed){
+        delete snapshot.camera;delete snapshot.featureId;delete snapshot.selected;delete snapshot.isolate;
+        delete snapshot.caliber;delete snapshot.opacity;
+        if(route.index<11)delete snapshot.gasMode;
+      }
+      sceneSnapshots.set('respiratory',{...snapshot,journey:{id:route.id,segment:route.segment}});
+      state.view=route.index===0?'whole':route.index>10?'exchange':'airway';
+      updateClock();
+    }});
+    lungDiagram=window.LungDiagram?.mount(root,{
+      go:id=>fallbackExplorer.go(id),
+      preferBranch:id=>fallbackExplorer.preferBranch(id),
+      remember:delta=>{
+        if(view||!fallbackExplorer)return;
+        const {id,segment}=fallbackExplorer.state();
+        const saved=sceneSnapshots.get('respiratory')||{};
+        sceneSnapshots.set('respiratory',{...saved,...delta,journey:{id,segment}});
+      },
+      toggle:()=>{root.querySelector('[data-play]').click();updateClock();},
+      scrub:seconds=>{stop();state.time=seconds;updateClock();}
+    });
+    const saved=sceneSnapshots.get('respiratory')?.journey;
+    if(saved){
+      const snapshot=sceneSnapshots.get('respiratory');sceneSnapshots.delete('respiratory');
+      if(saved.segment)fallbackExplorer.go(saved.segment);
+      fallbackExplorer.go(saved.id);
+      if(snapshot.featureId&&saved.id==='trachea')lungDiagram?.select(snapshot.featureId);
+      sceneSnapshots.set('respiratory',snapshot);
+    }
+    updateClock();
+  }
   async function mountBreathing(ctx) {
     ctx=typeof ctx?.isCurrent==='function'?ctx:null;const current=()=>!ctx||ctx.isCurrent();if(!current())return;
     const host=root.querySelector('[data-organ-host]');if(!host)return;
-    release();delete host.dataset.dynamic;delete host.dataset.ready;const gen=generation;let committed=null;host.hidden=false;
-    const failure=message=>{if(committed?view!==committed:gen!==generation||!current())return;let cleanup;try{release();}catch(e){cleanup=e.message||String(e);}host.hidden=true;root.querySelector('[data-fallback]').hidden=false;root.querySelector('[data-load-status]').textContent=message+(cleanup?' Resource cleanup: '+cleanup:'');};
+    release();delete host.dataset.dynamic;delete host.dataset.ready;const gen=generation;let committed=null;
+    const progress=root.querySelector('[data-load-status]');
+    // The interactive illustration is already mounted. Let it stay usable
+    // while the optional graphics engine and atlas are coming in.
+    host.hidden=true;
+    root.querySelector('[data-fallback]').hidden=false;
+    progress.textContent='Loading the moving model…';
+    if(!ctx&&lungDiagram){
+      const keep=document.createElement('button');
+      keep.type='button';keep.dataset.breathStay='';keep.textContent='Keep illustration';
+      keep.onclick=()=>{if(gen===generation)root.querySelector('[data-unload-anatomy]').click();};
+      progress.append(' ',keep);
+    }
+    updateClock();
+    const failure=message=>{
+      if(committed?view!==committed:gen!==generation||!current())return;
+      try{release();}catch(e){console.warn('Breathing view cleanup',e);}
+      host.hidden=true;root.querySelector('[data-fallback]').hidden=false;
+      const status=root.querySelector('[data-load-status]');
+      status.textContent='3D unavailable. You can still explore every level in the illustration.';
+      status.title=message;updateClock();
+    };
     try {
       if (!document.querySelector('[data-explorer-css]')) {
         const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('respiratory-study/explorer.css',base);css.dataset.explorerCss='';document.head.append(css);
       }
       if (!window.RespiratoryExplorer) await script('respiratory-study/explorer.js');
       if (gen!==generation||!current()) return;
-      const fallback=root.querySelector('[data-explorer-fallback]');
-      if (fallback && !fallbackExplorer) { fallbackExplorer=RespiratoryExplorer.mountFallback(fallback,{onChange:route=>{if(!view)sceneSnapshots.set('respiratory',{...sceneSnapshots.get('respiratory'),journey:{id:route.id,segment:route.segment}});}});const saved=sceneSnapshots.get('respiratory')?.journey;if(saved){fallbackExplorer.go(saved.segment);fallbackExplorer.go(saved.id);}updateClock(); }
+      prepareLungIllustration();
       if(!window.EcgThree)await script('ecg-study/vendor/three-gltf.min.js');
       if(!window.RespiratoryTeachingData)await script('respiratory-study/assets/breathing-data.js');
       if(!window.RespiratoryBreathing3D)await script('respiratory-study/breathing-3d.js');
@@ -372,8 +491,10 @@
         playing:()=>state.playing,
         current:()=>gen===generation&&current()
       });
-      if(gen!==generation||!current()){instance.dispose();return;}view=instance;committed=instance;view.selectStructure?.(state.selected);view.sync(mechanics.at(state.time));const savedScene=sceneSnapshots.get('respiratory');if(savedScene)await view.restoreSnapshot?.(savedScene,ctx);else{const textRoute=fallbackExplorer?.state();if(textRoute?.index>0){view.goExplorer?.(textRoute.segment);view.goExplorer?.(textRoute.id);}}if(gen!==generation||!current()){instance.dispose();return;}root.querySelector('[data-fallback]').hidden=false;root.querySelector('[data-explorer-fallback]').hidden=true;root.querySelector('[data-explorer-breath-state]').hidden=true;
-      root.querySelector('[data-load-status]').textContent='Moving lung derivative loaded. The static atlas remains an optional reference; 2D/text remains available.';
+      if(gen!==generation||!current()){instance.dispose();return;}
+      host.hidden=false;view=instance;committed=instance;view.refreshLayout?.();
+      view.selectStructure?.(state.selected);view.sync(mechanics.at(state.time));const savedScene=sceneSnapshots.get('respiratory');if(savedScene)await view.restoreSnapshot?.(savedScene,ctx);else{const textRoute=fallbackExplorer?.state();if(textRoute?.index>0){view.goExplorer?.(textRoute.segment);view.goExplorer?.(textRoute.id);}}if(gen!==generation||!current()){instance.dispose();return;}root.querySelector('[data-fallback]').hidden=false;root.querySelector('[data-explorer-fallback]').hidden=true;root.querySelector('[data-explorer-breath-state]').hidden=true;
+      root.querySelector('[data-load-status]').textContent='The moving model is ready.';
     }catch(e){failure('Moving anatomy unavailable. Complete 2D/text fallback is active. '+e.message);}
   }
   async function mountAnatomy() {
@@ -392,6 +513,7 @@
       host.hidden = true;
       root.querySelector("[data-fallback]").hidden = false;
       status.textContent = message + " Use Retry anatomy to retry.";
+      if(state.system==="respiratory")updateClock();
     };
     try {
       if (!window.EcgThree) await script("ecg-study/vendor/three-gltf.min.js");
@@ -443,7 +565,10 @@
     if (!s) return;
     const changed = state.selected !== id;
     state.selected = id;
-    if (!fromView && (changed || state.system === "respiratory")) view?.selectStructure?.(id);
+    if (!fromView && (changed || state.system === "respiratory")) {
+      if(view)view.selectStructure?.(id);
+      else if(state.system==="respiratory"&&!guidedRespSignature)lungDiagram?.select(id);
+    }
     root.querySelector("[data-structure-detail]").outerHTML = structureCard();
     root
       .querySelectorAll("[data-structure]")
@@ -543,7 +668,7 @@
       const p = respAt();
       const breathing=mechanics.at(state.time);
       const fallbackStatus=root.querySelector('[data-explorer-breath-state]');
-      if(fallbackStatus) fallbackStatus.textContent=`Shared breathing state: ${breathing.inspiration?'inspiration':'expiration'}, ${state.time.toFixed(2)} s; volume above reference ${breathing.volume.toFixed(3)} L; bulk airflow ${Math.abs(breathing.flow)<1e-6?'zero at boundary':breathing.flow>0?'inward':'outward'} (${breathing.flow.toFixed(3)} L/s). At the alveolar barrier, O₂ diffuses air → blood and CO₂ blood → air; diffusion is separate from bulk airflow and can continue in either phase.`;
+      if(fallbackStatus&&!view) fallbackStatus.textContent=`Shared breathing state: ${breathing.inspiration?'inspiration':'expiration'}, ${state.time.toFixed(2)} s; volume above reference ${breathing.volume.toFixed(3)} L; bulk airflow ${Math.abs(breathing.flow)<1e-6?'zero at boundary':breathing.flow>0?'inward':'outward'} (${breathing.flow.toFixed(3)} L/s). At the alveolar barrier, O₂ diffuses air → blood and CO₂ blood → air; diffusion is separate from bulk airflow and can continue in either phase.`;
       view?.sync?.(breathing);
       updateMechanics(breathing);
       root.querySelector("[data-resp-clock]").innerHTML =
@@ -564,21 +689,18 @@
     diagramEquivalents();
   }
   function updateRespDiagram(p) {
-    const el = root.querySelector("[data-resp-diagram]");
-    if (!el) return;
-    const cue = (id) =>
-      root.querySelector(`[data-cue="${id}"]`)?.checked !== false;
-    if (state.view === "exchange") {
-      el.innerHTML = `<span class="sim-badge">Magnified alveolar-capillary schematic · not to scale</span><svg class="sim-diagram" viewBox="0 0 540 330" role="img" aria-label="Oxygen from alveolus to pulmonary blood; carbon dioxide from blood to alveolus"><ellipse cx="270" cy="100" rx="150" ry="75" fill="#507e9a"/><path d="M85 255Q270 140 455 255" stroke="#a8566a" stroke-width="35" fill="none"/><text x="220" y="100">Alveolar gas</text><text x="160" y="300">Pulmonary capillary blood</text>${cue("diffusion") ? '<text x="125" y="175">O₂ ↓ toward blood</text><text x="295" y="175">CO₂ ↑ toward gas</text>' : ""}${cue("blood") ? '<text x="140" y="253">Blood perfusion → → →</text>' : ""}${cue("air") ? `<text x="190" y="30">Airflow: ${p.airflow}</text>` : ""}</svg><p>Exchange is diffusion across an instructional barrier, distinct from bulk air movement and red-cell movement. It is not turned on only during expiration.</p>`;
+    if(view||!root.querySelector('[data-organ-host]')?.hidden)return;
+    const cue=id=>root.querySelector(`[data-cue="${id}"]`)?.checked!==false;
+    if(lungDiagram){
+      lungDiagram.sync(p,mechanics.at(state.time),cue,state.playing,fallbackExplorer.state());
       return;
     }
-    if (state.view === "airway") {
-      el.innerHTML = `<span class="sim-badge">Branching pathway schematic · not to scale</span><svg class="sim-diagram" viewBox="0 0 540 450" role="img" aria-label="Airway route from nasal cavity to alveoli"><path d="M270 45V200L140 290M270 200L400 290M140 290L90 365M140 290L190 365M400 290L350 365M400 290L450 365" stroke="#a9ddf3" stroke-width="8" fill="none"/><text x="290" y="40">Nasal cavity / mouth</text><text x="290" y="90">Pharynx</text><text x="290" y="130">Larynx</text><text x="290" y="175">Trachea</text><text x="170" y="230">Carina</text><text x="20" y="280">Right main bronchus</text><text x="290" y="280">Left main bronchus</text><text x="70" y="400">Lobar → segmental → bronchioles</text><text x="170" y="435">→ alveolar exchange</text></svg><p>The branching drawing is instructional. It does not assign invented segment names to decorative branches.</p>`;
-      return;
-    }
-    const scale = 0.88 + 0.12 * p.inflation,
-      dy = 25 * p.inflation;
-    el.innerHTML = `<span class="sim-badge">Whole-organ mechanics schematic · not a measured rig</span><svg class="sim-diagram" viewBox="0 0 540 390" role="img" aria-label="Schematic diaphragm descent and lung expansion with inspiration"><text x="20" y="25">Patient RIGHT</text><text x="360" y="25">Patient LEFT</text><rect x="260" y="50" width="20" height="95" rx="8" fill="${p.index === 1 ? "#ffe19a" : "#b9dce7"}"/><circle cx="270" cy="46" r="6" fill="#ffe19a"/><text x="285" y="45">Sample site</text><g transform="translate(270 210) scale(${scale}) translate(-270 -210)"><path d="M245 120Q80 75 75 280L245 280Z" fill="${p.index >= 3 ? "#b78a6b" : "#8f6087"}"/><path d="M295 120Q460 75 465 280L295 280Z" fill="${p.index >= 3 ? "#b78a6b" : "#8f6087"}"/><path d="M80 195H245M80 240H245M295 210H460" stroke="#e2c1d9" stroke-width="3"/></g><path d="M65 ${330 + dy}Q270 ${260 + dy} 475 ${330 + dy}" fill="none" stroke="#ffd294" stroke-width="8"/><text x="165" y="380">Diaphragm</text>${cue("air") ? `<text x="300" y="78">Air: ${p.airflow === "Inward" ? "in" : p.airflow === "Outward" ? "out" : "zero"}</text>` : ""}<text x="115" y="168">Right: 3 lobes</text><text x="305" y="168">Left: 2 lobes</text></svg><p>${state.ventilation === "positive" ? "Positive-pressure volume cue; passive diaphragm displacement is schematic, with no active contraction implied." : "Diaphragm " + p.diaphragm + "."} Thoracic / lung volume cue: ${p.inflation > 0.5 ? "relatively expanded" : "relatively smaller"}. ${state.ventilation === "positive" ? "Separate positive-pressure comparison uses the same schematic expansion cue; airway pressure is applied above ambient." : "Alveolar pressure " + p.pressure + "."} Sample source: <strong>${p.source}</strong>.</p>`;
+    const el=root.querySelector('[data-resp-diagram]');
+    if(!el)return;
+    // Kept for standalone lesson embeds that predate the illustration.
+    const pressure=state.ventilation==='positive'?'Passive displacement, no active contraction implied.':'Diaphragm '+p.diaphragm+'.';
+    const exchange=cue('diffusion')?'O₂ ↓ toward blood · CO₂ ↑ toward air.':'Gas cues hidden.';
+    el.textContent=(state.view==='exchange'?exchange:pressure)+(cue('air')?' Airflow '+p.airflow+'.':'');
   }
   function tick(now) {
     if (!state.playing || document.hidden || root.classList.contains("hidden"))
@@ -667,12 +789,14 @@
     });
     on("[data-heart-v3-return]", "click", ()=>window.HeartV3Study?.open());
     on("[data-load-anatomy]", "click", mountAnatomy);
-    on("[data-retry]", "click", mountAnatomy);
+    on("[data-retry]", "click", ()=>state.system==='respiratory'&&!atlasWanted?mountBreathing():mountAnatomy());
     on("[data-unload-anatomy]", "click", () => {
       atlasWanted = false;
       release();
       root.querySelector("[data-organ-host]").hidden = true;
       root.querySelector("[data-fallback]").hidden = false;
+      root.querySelector('[data-load-status]').textContent=state.system==='respiratory'?'Illustrated view · choose Moving model below to return to 3D.':'2D diagram and text route.';
+      updateClock();
     });
     on("[data-play]", "click", () => {
       if (state.playing) stop();
@@ -682,7 +806,7 @@
         root.querySelector("[data-play]").textContent = state.system === "heart" ? "Pause" : "Pause simulation";
         root.querySelector("[data-play]").setAttribute("aria-pressed", "true");
         const scenePlay = root.querySelector("[data-breath-play]");
-        if (scenePlay) scenePlay.textContent = "Pause simulation";
+        if (scenePlay) scenePlay.textContent = "Pause";
         raf = requestAnimationFrame(tick);
       }
     });

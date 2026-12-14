@@ -1,10 +1,20 @@
-# Cardiovascular Monitor Technician — Practice Test
+# Cardiovascular Monitor Technician Study Lab
 
-A single self-contained, offline, mobile-friendly HTML study quiz for the
-Cardiovascular Monitor Technician (CMT) class.
+**[Open the study site on GitHub Pages](https://jkelsen13-tech.github.io/Cardiovascular/)** · [Interactive lesson guide](STUDY-LAB.md)
+
+Follow a breath, look inside the beating heart or mark up a rhythm strip. The home screen also links to the 84-lesson course, practice tests, labeling, lead placement and the ECG trainer.
 
 ## Use
-Open **`cmt-quiz.html`** (or **`index.html`**) in any web browser. No internet, server, or install required. Choose **ECG Waves & Intervals** on the home menu for flashcards and the interactive conduction slider; use **ECG Rhythm Practice** for source-strip interpretation. Choose **Lead Placement Lab** for a guided 3D/2D torso walkthrough, chest and limb lead exploration, reversible placement flashcards, and a placement quiz.
+
+**Start full course** begins at lesson 1. If you have a saved place, use **Continue course** to return to it.
+
+ECG and EKG are two names for the same recording. **Read an EKG** starts the worked example. **ECG waves & intervals** connects the waves to a heartbeat, and **Lead placement** opens the 3D torso and practice activities. Choose **ECG rhythm practice** to try the other course strips.
+
+### Local development
+
+Run `python3 -m http.server 8765 --bind 127.0.0.1` in this directory. Open `http://127.0.0.1:8765/` on that same computer. To study on a phone, use the GitHub Pages link above.
+
+Both `index.html` and `cmt-quiz.html` use the same files. Keep the asset folders beside them. The original quiz also supports direct HTML opening.
 
 ## Structure
 Every question is tagged with a **module** (a class test unit) and a **unit** (one source
@@ -105,18 +115,18 @@ and the [per-structure build manifest](lead-placement/assets/registered-thorax-m
 
 ## Integrated heart, respiratory and study update
 
-The complete main-site experience includes Heart v3's four-chamber section, signed model flow, chamber traces and26 organ-to-mechanism scenes; the preserved Heart v2 lessons/calculations and30 original questions; respiratory mechanics, connected airway explorer, magnified exchange and capnography with20 original questions; the corrected registered lead lab; and the persisted original100-question ASPT mock. The original study bank, ECG trainer, existing media and source-index answer ordering remain.
+The complete main-site experience includes Heart v3's four-chamber section, signed model flow, chamber traces and 26 organ-to-mechanism scenes; the preserved Heart v2 lessons/calculations and 30 original questions; respiratory mechanics, connected airway explorer, magnified exchange and capnography with 20 original questions; the corrected registered lead lab; and the persisted original 100-question ASPT mock. The original study bank, ECG trainer, existing media and source-index answer ordering remain.
 
-All modules load local files. Existing URLs and progress namespaces remain; no progress reset or migration occurs. New anatomy assets retain their exact HRA/CC BY4.0 provenance. See [source notices](COPYRIGHT.md), [heart model](docs/HEART-V3-NUMERICAL-MODEL.md), [heart anatomy](docs/HEART-V3-ANATOMY.md), [interface/progress](docs/HEART-V3-INTERFACE.md), and [respiratory explorer](docs/RESPIRATORY-EXPLORER.md). `BUILD-IDENTITY.json` identifies the public runtime snapshot and individual file hashes.
+All modules load local files. Existing URLs and progress namespaces remain; no progress reset or migration occurs. New anatomy assets retain their exact HRA/CC BY 4.0 provenance. See [source notices](COPYRIGHT.md), [heart model](docs/HEART-V3-NUMERICAL-MODEL.md), [heart anatomy](docs/HEART-V3-ANATOMY.md), [interface/progress](docs/HEART-V3-INTERFACE.md), and [respiratory explorer](docs/RESPIRATORY-EXPLORER.md). `BUILD-IDENTITY.json` identifies the public runtime snapshot and individual file hashes.
 
-These are instructional models, not validated clinical predictions. Physical iPad/Safari, VoiceOver and educator qualification remain unexecuted. The30fps goal was not met in software-rendered cloud measurements. Original course text and rendered page images are now included with explicit owner publication permission. The raw PDF, private operational reports and restoration archives remain excluded.
+These are instructional models, not validated clinical predictions. Physical iPad/Safari, VoiceOver and educator qualification remain unexecuted. The 30 fps goal was not met in software-rendered cloud measurements. Original course text and rendered page images are now included with explicit owner publication permission. The raw PDF, private operational reports and restoration archives remain excluded.
 
 
 ## Source-ordered narrated course
 
-Choose **Start Full Course** or **Continue Course**. The course retains84 stable
-lessons across11 verified cover-delimited PDF sections,111 original recordings and
-nine additional recorded summaries. The original01–13 file numbering remains
+Choose **Start Full Course** or **Continue Course**. The course retains 84 stable
+lessons across 11 verified cover-delimited PDF sections, 111 original recordings and
+nine additional recorded summaries. The original 01–13 file numbering remains
 unresolved; section ordinals do not invent missing source units. Recorded
 summaries do not narrate every slide. Missing videos and unverified sample
 tracings remain disclosed.
