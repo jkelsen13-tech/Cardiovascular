@@ -97,10 +97,12 @@
   }
   const links = node('div','lab-links');
   lab.append(links);
-  for(const [id,title] of [
-    ['ecgStudyLaunch','ECG waves & intervals'],['leadPlacementLaunch','Lead placement'],['rhythmLaunch','ECG rhythm practice']
+  for(const [id,title,description] of [
+    ['ecgStudyLaunch','ECG waves & intervals','Match each wave to the heartbeat.'],
+    ['leadPlacementLaunch','Lead placement',byId('leadPlacementLaunch')?.querySelector('small')?.textContent],
+    ['rhythmLaunch','ECG rhythm practice','Choose a strip or start a practice test.']
   ]) {
-    const b = launch(id,title);
+    const b = launch(id,title,description);
     if (b) links.append(b);
   }
   const practice = heading('Practice & exams');

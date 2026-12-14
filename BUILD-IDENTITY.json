@@ -4,7 +4,7 @@
   "sourceCandidate": "interactive lesson revision based on 7d75ff778c1375661387b53a9ab20527135fbe44",
   "publicationParent": "7d75ff778c1375661387b53a9ab20527135fbe44",
   "runtimeSnapshotAlgorithm": "sha256 of UTF-8 concatenation of sorted path + NUL + decimal bytes + NUL + lowercase sha256 + LF",
-  "runtimeSnapshotSHA256": "fe73f98409f513d31e5dd29de2ff0e931f2be30e5e1b9a96adcce49f42b3dc2e",
+  "runtimeSnapshotSHA256": "f73651fd349f5cb5b731013ad882ea214d0fb7e20f0e19e047d7b41513056fc4",
   "sourceLessons": 84,
   "sourceImages": 911,
   "recordings": 120,
@@ -1579,8 +1579,8 @@
       "sha256": "27211df5abe7e9e7fb749d9b7c7da6d25bd6d4f5eb1f9269d8a84a5a0822905a"
     },
     "guided-study/contextual-player.js": {
-      "bytes": 21588,
-      "sha256": "de85ae105fd1e50e6d87a49837ae159592d7b85f98ef49d2d119a09a4b490648"
+      "bytes": 21761,
+      "sha256": "cc8ee4805bcf620f458526d66641802d8565cf4af90fe725ef2121a991840d5c"
     },
     "guided-study/contextual.css": {
       "bytes": 6539,
@@ -5879,8 +5879,8 @@
       "sha256": "ed6a5e8fc3e1efdd89a20ed2a8c8cabb8c4fe58beafbf595a6bb98afc4543349"
     },
     "study/study-lab.js": {
-      "bytes": 6279,
-      "sha256": "1336df7ebd04ac369736d29d4047693803e6b90ab0e080e1e5839a4fca39c7f6"
+      "bytes": 6457,
+      "sha256": "3cd601c6f91f954dd31d7410dfb874447faf737fba81ffb81fdd2c8dbf6aa9b4"
     },
     "respiratory-study/assets/airway-support.js": {
       "bytes": 523010,

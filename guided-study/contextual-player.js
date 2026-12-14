@@ -66,7 +66,11 @@
     if(visible('cardiorespiratoryStudy')){
       const s=host.CardiorespiratoryStudy.getState();
       const breathing=s.system==='respiratory'?host.CardiorespiratoryStudy.inspectBreathing():null;
-      const illustration=s.system==='respiratory'&&!breathing&&doc.querySelector('#cardiorespiratoryStudy [data-organ-host][hidden] ~ [data-fallback] [data-li-art]');
+      // Heart v2 and the reference atlas share this container. Only the
+      // respiratory illustration supplies a lung level and focused landmark.
+      const illustration=s.system==='respiratory'&&!breathing
+        ?doc.querySelector('#cardiorespiratoryStudy [data-organ-host][hidden] ~ [data-fallback] [data-li-art]')
+        :null;
       const stage=breathing?.explorer?.stage||illustration?.dataset.lungLevel;
       const selected=breathing?.selected||illustration?.dataset.lungFocus||s.selected;
       let related=s.system==='respiratory'?map.lungs({...s,selected},stage):map.heart(s,null);
