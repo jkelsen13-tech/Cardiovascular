@@ -1,14 +1,20 @@
 # Cardiovascular Monitor Technician Study Lab
 
-Use the [interactive lessons](STUDY-LAB.md) to follow a breath, look inside the beating heart or mark up a rhythm strip. The home screen also links to the 84-lesson course, practice tests, labeling, lead placement and the ECG trainer.
+**[Open the study site on GitHub Pages](https://jkelsen13-tech.github.io/Cardiovascular/)** · [Interactive lesson guide](STUDY-LAB.md)
+
+Follow a breath, look inside the beating heart or mark up a rhythm strip. The home screen also links to the 84-lesson course, practice tests, labeling, lead placement and the ECG trainer.
 
 ## Use
-
-For the complete experience, serve this directory over HTTP. One local option is to run `python3 -m http.server 8765 --bind 127.0.0.1` here and open [the study site](http://127.0.0.1:8765/). The two entry points, `index.html` and `cmt-quiz.html`, use the same files. Keep the asset folders beside them. The original quiz also supports direct HTML opening.
 
 **Start full course** begins at lesson 1. If you have a saved place, use **Continue course** to return to it.
 
 ECG and EKG are two names for the same recording. **Read an EKG** starts the worked example. **ECG waves & intervals** connects the waves to a heartbeat, and **Lead placement** opens the 3D torso and practice activities. Choose **ECG rhythm practice** to try the other course strips.
+
+### Local development
+
+Run `python3 -m http.server 8765 --bind 127.0.0.1` in this directory. Open `http://127.0.0.1:8765/` on that same computer. To study on a phone, use the GitHub Pages link above.
+
+Both `index.html` and `cmt-quiz.html` use the same files. Keep the asset folders beside them. The original quiz also supports direct HTML opening.
 
 ## Structure
 Every question is tagged with a **module** (a class test unit) and a **unit** (one source
