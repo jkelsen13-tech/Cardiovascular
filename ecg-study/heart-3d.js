@@ -65,7 +65,7 @@ window.EcgHeart3D = (() => {
   function motion(){cancelAnimationFrame(raf);draw();}
   function resize(){if(disposed)return;const w=viewport.clientWidth;renderer.setSize(w,Math.max(300,Math.min(420,w*.95)),false);camera.aspect=canvas.width/canvas.height;camera.updateProjectionMatrix();draw();}
   function renderLabels(){
-   const box=viewport.getBoundingClientRect(),sides=[[],[]];
+   const box=labelLayer.getBoundingClientRect(),sides=[[],[]];
    labelItems.forEach(item=>{
     const {el,line,point,kind,id}=item;
     const sets={clean:["ra","rv","la","lv","aorta","pa"],conduction:["ra","rv","la","lv","sa","avnode","his","rbb","lbb","purkinje"],blood:["svc","ivc","ra","rv","pa","vein","la","lv","aorta"],anatomy:["svc","ivc","ra","rv","pa","vein","la","lv","aorta","sa","avnode","his","rbb","lbb","purkinje"]};
@@ -78,7 +78,9 @@ window.EcgHeart3D = (() => {
     sides[p.x<0?0:1].push(item);
    });
    const candidates=sides.flat().sort((a,b)=>(b.id===selected)-(a.id===selected)||Number(showValves&&b.kind==="valve")-Number(showValves&&a.kind==="valve")||Number(labelMode==="conduction"&&b.kind==="conduction")-Number(labelMode==="conduction"&&a.kind==="conduction"));
-   const keep=new Set(candidates.slice(0,parseFloat(getComputedStyle(host).getPropertyValue("--anatomy-font"))>=28?1:box.width<700?6:8));
+   const single=box.width<230||parseFloat(getComputedStyle(host).getPropertyValue("--anatomy-font"))>=28;
+   const keep=new Set(candidates.slice(0,single?1:box.width<700?6:8));
+   labelLayer.dataset.columns=keep.size<2?"1":"2";
    sides.forEach((items,side)=>{
     items.forEach(item=>{if(!keep.has(item)){item.el.hidden=item.line.hidden=true;}});
     items=items.filter(item=>keep.has(item));

@@ -4,7 +4,7 @@
   "sourceCandidate": "interactive lesson revision based on 7d75ff778c1375661387b53a9ab20527135fbe44",
   "publicationParent": "7d75ff778c1375661387b53a9ab20527135fbe44",
   "runtimeSnapshotAlgorithm": "sha256 of UTF-8 concatenation of sorted path + NUL + decimal bytes + NUL + lowercase sha256 + LF",
-  "runtimeSnapshotSHA256": "8496c24dcd637a5a8d85f43c0da1ecc6cfdc7e2603991391e1bade7cfcbdcd73",
+  "runtimeSnapshotSHA256": "4d6b5ce58a5bb1047caf5914708f1aaa0df4c095cd824c33838fcbbd4765b0c1",
   "sourceLessons": 84,
   "sourceImages": 911,
   "recordings": 120,
@@ -111,12 +111,12 @@
       "sha256": "2c30cf2461ce14213221be9ad742e97981be70cad6c49e3cc26bc853b82258a5"
     },
     "ecg-study/heart-3d.js": {
-      "bytes": 34062,
-      "sha256": "aeb9b2dd6d01d788b0d2a41f53caf2018f1f17f57a8434a678ad8f681733e351"
+      "bytes": 34154,
+      "sha256": "05efdfad8050bb6f3605f4b28350cff38cd3673ce06351c3dfdbcc15edccbefa"
     },
     "ecg-study/module.css": {
-      "bytes": 17351,
-      "sha256": "ee443017bcacbb127eb2f9497ee2f2602704e358e8878cad169ed44f334da25a"
+      "bytes": 17730,
+      "sha256": "0d15137e536dac066f16b3cb03a93bf18cc183625738a237da7ae8eac6db97ad"
     },
     "ecg-study/module.js": {
       "bytes": 32569,
