@@ -336,7 +336,6 @@
         'Select a valve. Change phase and look for the white arrows through open valves.':tips[key]||'';
       wall.querySelector('input').checked=highlight;
       labels.textContent=state.labels?'Hide names':'Show names';labels.setAttribute('aria-pressed',String(state.labels));
-      stage.dataset.view=key;
       sceneNote.hidden=detail;
       sceneNote.textContent=state.fallback?
         (electricalMode?'Illustrated pathway. Green shows location. Yellow and violet mark activity.':

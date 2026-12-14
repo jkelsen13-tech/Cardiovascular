@@ -280,3 +280,34 @@ body.h3-active .wrap {max-width:1370px;padding:10px clamp(10px,1.6vw,20px) 28px}
   #heartV3Study.h3-learning .h3-heading .h3-toolbar {flex:0 1 auto}
   #heartV3Study.h3-learning .h3-heading button[data-h3-action=home] {font-size:.85em;padding-inline:8px}
 }
+
+/* At larger text sizes keep controls in reading order as columns reflow. */
+#heartV3Study.h3-learning.h3-text-large :is(.heart-topics,.heart-under,.heart-name,.h3-inspector,.h3-live-panel,.h3-transport,.h3-viewbar) {
+  overflow-wrap:anywhere;
+}
+#heartV3Study.h3-learning.h3-text-large :is(.heart-under,.heart-scene-tools,.h3-transport .h3-toolbar,.h3-viewbar)>* {
+  min-width:0;max-width:100%;
+}
+#heartV3Study.h3-learning.h3-text-large :is(.h3-live-valves,.heart-compare,.h3-valve-views,.h3-electrical-key,.h3-chamber-legend,.heart-journey) button {
+  white-space:normal;overflow-wrap:anywhere;
+}
+#heartV3Study.h3-learning.h3-text-large .h3-scrub-label {
+  grid-template-columns:minmax(0,1fr);
+}
+#heartV3Study.h3-learning.h3-text-large .h3-scrub-label input {margin-inline:0}
+#heartV3Study.h3-learning.h3-text-large .h3-scrub-label output {
+  white-space:normal;min-width:0;
+}
+@media(max-width:650px) {
+  #heartV3Study.h3-learning.h3-text-large .heart-topics {
+    display:flex;flex-wrap:wrap;
+  }
+  #heartV3Study.h3-learning.h3-text-large .heart-topics button {flex:1 1 auto}
+  #heartV3Study.h3-learning.h3-text-large :is(.heart-compare,.h3-valve-cards,.h3-chamber-legend,.h3-valve-views,.h3-electrical-key,.h3-flow-controls) {
+    grid-template-columns:minmax(0,1fr);
+  }
+  #heartV3Study.h3-learning.h3-text-large .h3-chamber-legend [data-h3-chamber=la] {grid-area:auto}
+  #heartV3Study.h3-learning.h3-text-large .heart-support button {flex-basis:100%}
+  #heartV3Study.h3-learning.h3-text-large .heart-scene-tools .h3-touch-lock,
+  #heartV3Study.h3-learning.h3-text-large .h3-teaching-figure figcaption span {white-space:normal}
+}
