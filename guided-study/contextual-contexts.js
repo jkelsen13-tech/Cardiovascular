@@ -87,7 +87,8 @@
     };
     if(stages[stage])return stages[stage];
     if (/membrane|alveol/.test(stage || s.view || '')) return ['M05.08','M05.09','M05.10'];
-    if (/trachea|primary|lobar|segment|bronch/.test(stage || '')) return ['M05.02','M05.03','M05.04'];
+    if (/primary|lobar|segment|bronch/.test(stage || '') || /^(right|left)(lung|-upper|-middle|-lower)/.test(s.selected||''))return ['M05.03','M05.04'];
+    if (stage==='trachea'||s.selected==='airways'||s.selected==='carina') return ['M05.02','M05.03','M05.04'];
     if (/diaphragm|ribs/.test(s.selected || '')) return ['M05.06','M05.07','M05.05'];
     if (/pleura/.test(s.selected || '')) return ['M05.05','M05.06'];
     if (/larynx|epiglottis|trachea/.test(s.selected || '')) return ['M05.02','M05.03'];

@@ -8,12 +8,38 @@ function ecgShuffle(items){var a=items.slice();for(var i=a.length-1;i>0;i--){var
 function ecgNode(tag,text,cls){var n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function ecgHideAll(){["randomSetup","topicList","moduleList","moduleSetup","labelingList","ecgHome","ecgPick","ecgQuiz","ecgResults","kahootHome","kahootPlay","kahootResults"].forEach(hide);}
 function ecgCancelReview(){if(ecgPendingReview){ecgPendingReview.reject(new Error("Cancelled"));}}
-function showEcg(){ecgCancelReview();ecgSession=null;ecgHideAll();show("homeMenu");show("ecgHome");el("ecgTestCount").max=ECG_CASES.length;window.scrollTo(0,0);}
+function showEcg(){ecgCancelReview();ecgSession=null;ecgHideAll();hide("homeMenu");show("ecgHome");el("ecgTestCount").max=ECG_CASES.length;window.scrollTo(0,0);}
 function ecgBackHome(){ecgCancelReview();ecgSession=null;ecgHideAll();show("homeMenu");window.scrollTo(0,0);}
-function ecgStartPractice(){ecgHideAll();show("homeMenu");show("ecgPick");var box=el("ecgPickBtns");box.replaceChildren();var rnd=ecgNode("button","Random strip","btn");rnd.onclick=function(){ecgBegin("practice",ecgShuffle(ECG_CASES)[0].id,true);};box.appendChild(rnd);ECG_CASES.forEach(function(c,i){var b=ecgNode("button","Strip "+(i+1),"topic-btn");b.onclick=function(){ecgBegin("practice",c.id,false);};box.appendChild(b);});}
+function ecgStartPractice(){ecgHideAll();hide("homeMenu");show("ecgPick");var box=el("ecgPickBtns");box.replaceChildren();var rnd=ecgNode("button","Random strip","btn");rnd.onclick=function(){ecgBegin("practice",ecgShuffle(ECG_CASES)[0].id,true);};box.appendChild(rnd);ECG_CASES.forEach(function(c,i){var b=ecgNode("button","Strip "+(i+1),"topic-btn");b.onclick=function(){ecgBegin("practice",c.id,false);};box.appendChild(b);});}
 function ecgBeginTest(){var n=parseInt(el("ecgTestCount").value,10)||5;n=Math.max(1,Math.min(ECG_CASES.length,n));ecgCancelReview();ecgSession={mode:"test",queue:ecgShuffle(ECG_CASES).slice(0,n),idx:0,results:[]};ecgHideAll();hide("homeMenu");show("ecgQuiz");ecgRender();}
 function ecgBegin(mode,id,random){var c=ECG_CASES.find(function(x){return x.id===id;});if(!c)return;ecgCancelReview();ecgSession={mode:mode,queue:[c],idx:0,results:[],random:random};ecgHideAll();hide("homeMenu");show("ecgQuiz");ecgRender();}
-function ecgUpdateStage(){var S=ecgSession;if(!S||S.done)return;var c=S.queue[S.idx],ready=c.fields.filter(function(f){return f!=="rhythm";}).every(function(f){return !!S.selected[f];});var final=el("ecgFields").querySelector('[data-field="rhythm"]');final.hidden=!ready;el("ecgStage").textContent=ready?"Now combine your observations and select the final rhythm.":"Complete each observation before the final rhythm question appears.";el("ecgCheckBtn").disabled=!S.imageReady||!ready||!S.selected.rhythm||S.loading;}
+// Keep the original fields, keyboard order, review gate and score. Navigating
+// within a strip never enters a response or fetches an answer.
+function ecgUpdateJump(c,S){
+  var jump=el("ecgJump");
+  var fields=Array.from(el("ecgFields").querySelectorAll("fieldset:not([hidden])"));
+  if(!jump||!fields.length)return;
+  var count=fields.filter(function(fs){return !!S.selected[fs.dataset.field];}).length;
+  var options=[new Option("Jump to… · "+count+" / "+c.fields.length,"")];
+  fields.forEach(function(fs,i){
+    fs.tabIndex=-1;
+    var name=fs.dataset.field;
+    options.push(new Option((S.selected[name]?"✓ ":"")+(i+1)+". "+fs.querySelector("legend").textContent,name));
+  });
+  jump.replaceChildren(...options);
+  jump.onchange=function(){
+    var fs=fields.find(function(e){return e.dataset.field===jump.value;});
+    if(!fs)return;
+    fs.focus({preventScroll:true});fs.scrollIntoView({block:"start"});
+    jump.selectedIndex=0;
+  };
+}
+if(typeof window!=="undefined"&&window.ResizeObserver&&el("ecgWorkStrip")){
+  new ResizeObserver(function(entries){
+    el("ecgQuiz").style.setProperty("--ecg-strip-height",Math.ceil(entries[0].target.offsetHeight)+"px");
+  }).observe(el("ecgWorkStrip"));
+}
+function ecgUpdateStage(){var S=ecgSession;if(!S||S.done)return;var c=S.queue[S.idx],ready=c.fields.filter(function(f){return f!=="rhythm";}).every(function(f){return !!S.selected[f];});var final=el("ecgFields").querySelector('[data-field="rhythm"]');final.hidden=!ready;ecgUpdateJump(c,S);el("ecgStage").textContent=ready?"Now combine your observations and select the final rhythm.":"Complete each observation before the final rhythm question appears.";el("ecgCheckBtn").disabled=!S.imageReady||!ready||!S.selected.rhythm||S.loading;}
 function ecgRender(){var S=ecgSession,c=S.queue[S.idx];S.selected={};S.done=false;S.loading=false;S.imageReady=false;S.current=c;
 el("ecgProgress").textContent=(S.mode==="test"?"Strip "+(S.idx+1)+" of "+S.queue.length:"Practice strip");
 el("ecgTimeBase").textContent=c.timeBase;el("ecgQuality").textContent=c.quality;
@@ -35,7 +61,7 @@ function ecgLoadReview(id){return new Promise(function(resolve,reject){var scrip
 function ecgValidateReview(c,r){if(!r||r.id!==c.id||!r.fields||!r.source||!r.verification)throw new Error("Invalid review");if(Object.keys(r.fields).length!==c.fields.length)throw new Error("Review fields differ");c.fields.forEach(function(f){var spec=r.fields[f];if(!spec||!ECG_OPTIONS[f].some(function(o){return o[0]===spec.answer;})||!spec.evidence||!spec.feedback)throw new Error("Invalid key");ECG_OPTIONS[f].forEach(function(o){if(typeof spec.feedback[o[0]]!=="string"||!spec.feedback[o[0]])throw new Error("Missing feedback");});});return r;}
 function ecgScore(c,r,selected){ecgValidateReview(c,r);var results=c.fields.map(function(f){var pick=selected[f];if(!ECG_OPTIONS[f].some(function(o){return o[0]===pick;}))throw new Error("Incomplete response");return {field:f,selected:pick,answer:r.fields[f].answer,correct:pick===r.fields[f].answer,feedback:r.fields[f].feedback[pick]};});return {id:c.id,title:r.classification,fields:results,correct:results.filter(function(f){return f.correct;}).length,total:results.length};}
 async function ecgCheck(){var S=ecgSession;if(!S||S.done||S.loading||!S.imageReady)return;var c=S.current;if(!c.fields.every(function(f){return !!S.selected[f];})){el("ecgVerdict").textContent="Complete every observation and the final interpretation first.";return;}S.loading=true;ecgUpdateStage();el("ecgFields").querySelectorAll("fieldset").forEach(function(fs){fs.disabled=true;});el("ecgVerdict").textContent="Checking your completed interpretation…";
-try{var review=ecgValidateReview(c,await ecgLoadReview(c.id));if(ecgSession!==S||S.current!==c)return;var result=ecgScore(c,review,S.selected);S.done=true;S.loading=false;S.results[S.idx]=result;result.fields.forEach(function(f){var fs=el("ecgFields").querySelector('[data-field="'+f.field+'"]');fs.classList.add(f.correct?"ok":"no");var fb=fs.querySelector(".ecg-feedback");fb.hidden=false;fb.textContent=(f.correct?"✓ ":"✗ ")+f.feedback;});el("ecgVerdict").textContent=result.correct+" / "+result.total+" fields correct";el("ecgVerdict").className="ecg-verdict "+(result.correct===result.total?"ok":"part");
+try{var review=ecgValidateReview(c,await ecgLoadReview(c.id));if(ecgSession!==S||S.current!==c)return;var result=ecgScore(c,review,S.selected);S.done=true;S.loading=false;ecgUpdateJump(c,S);S.results[S.idx]=result;result.fields.forEach(function(f){var fs=el("ecgFields").querySelector('[data-field="'+f.field+'"]');fs.classList.add(f.correct?"ok":"no");var fb=fs.querySelector(".ecg-feedback");fb.hidden=false;fb.textContent=(f.correct?"✓ ":"✗ ")+f.feedback;});el("ecgVerdict").textContent=result.correct+" / "+result.total+" fields correct";el("ecgVerdict").className="ecg-verdict "+(result.correct===result.total?"ok":"part");
 var box=el("ecgReview");box.hidden=false;box.appendChild(ecgNode("h3",review.classification));box.appendChild(ecgNode("p",review.source.file+", page "+review.source.page+". "+review.source.attribution));box.appendChild(ecgNode("p","Limits: "+review.verification.limitation));box.appendChild(ecgNode("p",review.source.recordingStatus,"hint"));el("ecgCheckBtn").style.display="none";el("ecgNextBtn").style.display="";el("ecgNextBtn").textContent=S.mode==="practice"?"Try another strip":S.idx===S.queue.length-1?"See results":"Next strip";el("ecgVerdict").focus();
 }catch(err){if(ecgSession!==S||S.current!==c)return;S.loading=false;el("ecgFields").querySelectorAll("fieldset").forEach(function(fs){fs.disabled=false;});el("ecgVerdict").textContent="The answer review could not load. Your choices are preserved; retry Check answers. No score has been recorded.";ecgUpdateStage();}}
 function ecgNext(){var S=ecgSession;if(!S||!S.done)return;if(S.mode==="practice"){if(S.random){var pool=ECG_CASES.filter(function(c){return c.id!==S.current.id;});S.queue=[ecgShuffle(pool)[0]||S.current];}S.idx=0;S.results=[];ecgRender();return;}if(S.idx<S.queue.length-1){S.idx++;ecgRender();}else ecgShowResults();}

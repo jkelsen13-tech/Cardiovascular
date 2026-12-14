@@ -197,7 +197,7 @@
 </head>
 <body>
 <header>
-  <div class="brand"><span class="brand-logo">🫀</span><span class="brand-name">CMT Practice Test</span></div>
+  <div class="brand"><svg class="brand-logo" width="38" height="31" viewBox="0 0 38 31" aria-hidden="true"><path d="M1 17h7l4-6 5 16 5-23 4 13h11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="brand-name">CMT <span>Study Lab</span></span></div>
 </header>
 
 <div class="wrap">
@@ -205,18 +205,18 @@
   <!-- ============ HOME / MODE SELECT ============ -->
   <div id="home">
     <div class="card" id="homeMenu">
-      <h2>Choose a study mode</h2>
-      <button class="btn" onclick="startRandomSetup()">🎲 Random Practice Test
+      <h2>Study and practice</h2>
+      <button class="btn" id="randomLaunch" onclick="startRandomSetup()">🎲 Random Practice Test
         <small>Pick units/modules and length — randomized mix from your selected scope</small></button>
-      <button class="btn secondary" onclick="showModuleTests()">📝 Module Test
+      <button class="btn secondary" id="moduleLaunch" onclick="showModuleTests()">📝 Module Test
         <small>Simulate one module's exam — its full unit pool combined</small></button>
-      <button class="btn secondary" onclick="showTopics()">📚 Study by Topic
+      <button class="btn secondary" id="topicsLaunch" onclick="showTopics()">📚 Study by Topic
         <small>Drill one topic within your selected scope</small></button>
-      <button class="btn secondary" onclick="showLabeling()">🏷️ Labeling Diagrams
+      <button class="btn secondary" id="labelingLaunch" onclick="showLabeling()">🏷️ Labeling Diagrams
         <small>Canvas-style diagram matching — partial credit per marker</small></button>
-      <button class="btn secondary" onclick="showKahoot()">🎯 Kahoot-Style Review
+      <button class="btn secondary" id="kahootLaunch" onclick="showKahoot()">🎯 Kahoot-Style Review
         <small>One question strip up top, four big answer boxes — each question keeps its reviewed answer choices</small></button>
-      <button class="btn secondary" onclick="showEcg()">🫀 ECG Rhythm Practice
+      <button class="btn secondary" id="rhythmLaunch" onclick="showEcg()">🫀 ECG Rhythm Practice
         <small>Interpret source ECG strips — Observe the ECG before identifying its rhythm</small></button>
       <div class="row" style="margin-top:14px; justify-content:space-between">
         <span class="pill" id="bankCount">— questions in bank</span>
@@ -252,7 +252,7 @@
       </div>
 
       <button class="btn" onclick="beginRandom()">Start test ▶</button>
-      <button class="btn ghost" onclick="hide('randomSetup')">Cancel</button>
+      <button class="btn ghost" onclick="goHome()">Cancel</button>
     </div>
 
     <!-- Module test: pick a module -->
@@ -260,7 +260,7 @@
       <h2>Module Test</h2>
       <p class="hint">Pick a module to simulate its exam (all of its units combined). New modules appear here automatically as their questions are added.</p>
       <div id="moduleButtons"></div>
-      <button class="btn ghost" onclick="hide('moduleList')">Cancel</button>
+      <button class="btn ghost" onclick="goHome()">Cancel</button>
     </div>
 
     <!-- Module test: length -->
@@ -288,7 +288,7 @@
       <h2>Study by Topic</h2>
       <p class="hint" id="topicScopeNote" style="margin-top:-4px"></p>
       <div id="topicButtons"></div>
-      <button class="btn ghost" onclick="hide('topicList')">Cancel</button>
+      <button class="btn ghost" onclick="goHome()">Cancel</button>
     </div>
 
     <!-- Labeling Diagrams -->
@@ -296,7 +296,7 @@
       <h2>Labeling Diagrams</h2>
       <p class="hint" style="margin-top:-4px">Canvas-style matching — pick a diagram or sequence to fill in. Graded per marker with partial credit (X / Y correct).</p>
       <div id="labelingButtons"></div>
-      <button class="btn ghost" onclick="hide('labelingList')">Cancel</button>
+      <button class="btn ghost" onclick="goHome()">Cancel</button>
     </div>
 
     <!-- Kahoot-style Review: setup -->
@@ -310,7 +310,7 @@
           <input type="number" id="khcount" value="10" min="1" max="999">
         </div>
       </div>
-      <button class="btn ghost" onclick="hide('kahootHome')">Cancel</button>
+      <button class="btn ghost" onclick="goHome()">Cancel</button>
     </div>
 
     <!-- Kahoot-style Review: play -->
@@ -335,21 +335,26 @@
 
     <!-- ECG Rhythm Practice: home -->
     <div class="card hidden" id="ecgHome">
-      <h2>🫀 ECG Rhythm Practice</h2>
-      <p class="hint">Read source ECG strips using the course sequence: regularity, rate, atrial activity, PR, QRS, then rhythm. QT is assessed only where the image supports a useful question.</p>
-      <p>13 reviewed course strips. Unsupported examples are excluded from image quizzes; other study modes remain available.</p>
+      <h2 tabindex="-1">ECG rhythm practice</h2>
+      <button class="btn secondary" type="button" data-open-walkthrough>Learn to read an EKG<small>Mark a real course strip, compare your measurements and see how they fit together.</small></button>
+      <p class="hint">Check regularity, rate, P waves, PR, QRS and QT before naming the rhythm. Only measure what the strip lets you see.</p>
+      <p>13 reviewed practice strips. Choose one to study or test yourself on a set.</p>
       <button class="btn" onclick="ecgStartPractice()">Practice Mode<small>Choose a numbered strip or practice randomly</small></button>
       <div class="setup-block"><label for="ecgTestCount">Test length</label> <input type="number" id="ecgTestCount" value="5" min="1" max="13">
       <button class="btn secondary" onclick="ecgBeginTest()">Start Test<small>Distinct strips, feedback after submission, partial credit by field</small></button></div>
-      <p class="hint">Keep the ecg folder with the HTML when using a downloaded copy. The rest of the study app works as before.</p>
       <button class="btn ghost" onclick="ecgBackHome()">Back</button>
     </div>
     <div class="card hidden" id="ecgPick"><h2>Choose a practice strip</h2><p class="hint">Numbers identify examples without naming their rhythms.</p><div id="ecgPickBtns"></div><button class="btn ghost" onclick="showEcg()">Back</button></div>
     <div class="card hidden" id="ecgQuiz">
       <h2 id="ecgProgress" tabindex="-1">ECG interpretation</h2>
       <p id="ecgTimeBase" class="hint"></p>
-      <button type="button" class="btn ghost" id="ecgZoom" aria-pressed="false" aria-controls="ecgStrip" onclick="ecgZoom()">Enlarge strip</button>
-      <div class="ecg-strip" id="ecgStrip" tabindex="0" role="region" aria-label="ECG image; scroll horizontally when enlarged"></div>
+      <section id="ecgWorkStrip" aria-label="Strip and observation navigation">
+        <div class="ecg-tools">
+          <button type="button" class="btn ghost" id="ecgZoom" aria-pressed="false" aria-controls="ecgStrip" onclick="ecgZoom()">Enlarge strip</button>
+          <select id="ecgJump" aria-label="Jump to an observation"></select>
+        </div>
+        <div class="ecg-strip" id="ecgStrip" tabindex="0" role="region" aria-label="ECG image. Scroll horizontally when enlarged."></div>
+      </section>
       <p id="ecgQuality" class="hint"></p>
       <button type="button" class="btn ghost" id="ecgRetryImage" hidden onclick="ecgRetryImage()">Retry image</button>
       <p id="ecgStage" role="status"></p>
@@ -367,15 +372,14 @@
       <div class="nav"><button class="btn" onclick="ecgBeginTest()">Retake</button><button class="btn ghost" onclick="showEcg()">ECG menu</button></div>
     </div>
 
-    <div class="src-note">
-      <b>Built entirely from your uploaded materials:</b> the lecture slideshows (History &amp; Topographic Anatomy,
-      Respiratory A&amp;P) and Class Study Guide as the content pulled from; the Week 1–3 Student Assignment Booklets
-      and the slideshows' own "Progress Check" questions as the model for question style, scope, and difficulty
-      (labeling diagrams, term definitions, measurement ranges, rhythm criteria); and the Study Guide for topic
-      weighting. No outside content was added except where a question is marked with a ⚑ flag. Diagrams are clean
-      schematic reconstructions drawn to match the source descriptions and the booklet labeling exercises; they are
-      illustrative, not to anatomical scale.
-    </div>
+    <details class="study-sources">
+      <summary>About these study materials</summary>
+      <div class="src-note">
+        The course follows your combined slideshows. Practice also draws on the class study guide and assignment booklets.
+        The anatomy views combine reference meshes with illustrative movement and magnified teaching models. Sizes change between views.
+        The walkthroughs are for study and do not provide a clinical interpretation.
+      </div>
+    </details>
   </div>
 
   <!-- ============ QUIZ ============ -->
@@ -9730,6 +9734,7 @@ let pickerUnits=new Set();   // current scope (units selected), shared by Random
 
 /* ---------- mode: random ---------- */
 function startRandomSetup(){
+  hide('homeMenu');
   hide('topicList'); hide('moduleList'); hide('moduleSetup'); show('randomSetup');
   if(pickerUnits.size===0) pickerUnits=new Set(allUnitKeys());
   buildUnitPicker();
@@ -9791,6 +9796,7 @@ function beginRandom(){
 /* ---------- mode: module test (one entry per module in the data) ---------- */
 let moduleTestM=null;
 function showModuleTests(){
+  hide('homeMenu');
   hide('randomSetup'); hide('topicList'); hide('moduleSetup'); show('moduleList');
   const box=el('moduleButtons'); box.innerHTML='';
   allModules().forEach(m=>{
@@ -9819,6 +9825,7 @@ function beginModuleTest(){
 
 /* ---------- mode: topic (scoped to the selected units) ---------- */
 function showTopics(){
+  hide('homeMenu');
   hide('randomSetup'); hide('moduleList'); hide('moduleSetup'); show('topicList');
   if(pickerUnits.size===0) pickerUnits=new Set(allUnitKeys());
   const inScope=activeBank().filter(q=>pickerUnits.has(unitKey(q)));
@@ -9837,6 +9844,7 @@ function showTopics(){
 
 /* ---------- mode: labeling diagrams (interactive matching questions) ---------- */
 function showLabeling(){
+  hide('homeMenu');
   hide('randomSetup'); hide('moduleList'); hide('moduleSetup'); hide('topicList'); show('labelingList');
   const qs=activeBank().filter(q=>q.qtype==='label'||q.qtype==='order');
   const box=el('labelingButtons'); box.innerHTML='';
@@ -10120,7 +10128,7 @@ function goHome(){
   session=null;
   hide('quiz'); hide('results'); show('home');
   hide('randomSetup'); hide('topicList'); hide('moduleList'); hide('moduleSetup'); hide('labelingList');
-  hide('ecgHome'); hide('ecgPick'); hide('ecgQuiz'); hide('ecgResults'); show('homeMenu');
+  hide('ecgHome'); hide('ecgPick'); hide('ecgQuiz'); hide('ecgResults'); hide('kahootHome'); hide('kahootPlay'); hide('kahootResults'); show('homeMenu');
   window.scrollTo(0,0);
 }
 
@@ -10130,7 +10138,7 @@ var KH_SHAPES=['\u25B2','\u25C6','\u25CF','\u25A0'];
 function khHideAll(){['randomSetup','topicList','moduleList','moduleSetup','labelingList','ecgHome','ecgPick','ecgQuiz','ecgResults','kahootHome','kahootPlay','kahootResults'].forEach(hide);}
 function khHome(){khHideAll();show('homeMenu');window.scrollTo(0,0);}
 function showKahoot(){
-  khHideAll();show('homeMenu');show('kahootHome');
+  khHideAll();hide('homeMenu');show('kahootHome');
   var box=el('kahootUnits');box.innerHTML='';
   allModules().forEach(function(m){
     unitsOfModule(m).forEach(function(u){
@@ -10240,10 +10248,14 @@ init();
 <script src="lead-placement/module.js"></script>
 <script src="simulation-core/content.js"></script>
 <script src="respiratory-study/mechanics.js"></script>
+<script src="respiratory-study/explorer.js"></script>
+<script src="respiratory-study/diagram.js"></script>
 <script src="simulation-core/module.js"></script>
 <script src="aspt/mock-bank.js"></script>
 <script src="aspt/mock.js"></script>
 <script src="heart-study-v3/course.js"></script>
+<script src="heart-study-v3/diagram.js"></script>
+<script src="heart-study-v3/learning.js"></script>
 <script src="heart-study-v3/module.js"></script>
 <link rel="stylesheet" href="guided-study/contextual.css">
 <script src="guided-study/lessons.js"></script>
@@ -10278,5 +10290,12 @@ init();
 <script src="guided-study/sequential-player.js"></script>
 <link rel="stylesheet" href="study/mobile-workspace.css">
 <script src="study/mobile-workspace.js"></script>
+<link rel="stylesheet" href="study/study-lab.css">
+<link rel="stylesheet" href="respiratory-study/workspace.css">
+<link rel="stylesheet" href="ecg/walkthrough.css">
+<link rel="stylesheet" href="heart-study-v3/learning.css">
+<script src="study/lesson-audio.js"></script>
+<script src="ecg/walkthrough.js"></script>
+<script src="study/study-lab.js"></script>
 </body>
 </html>

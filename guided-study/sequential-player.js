@@ -134,7 +134,7 @@
  }
  function renderReview(){
   const queue=reviewQueue(),on=reviewActive(),attempt=P.record(data,lesson().id).review,finished=on&&attempt?.finished,index=queue.findIndex(x=>x.page===data.position.sourcePage);
-  reviewPanel.hidden=!!optionalClip;sourceNav.hidden=on;
+  reviewPanel.hidden=!!optionalClip;reviewPanel.classList.toggle('sc-no-review',!queue.length);sourceNav.hidden=on;
   setText(q('review-heading'),finished?'Your review results':'Lesson review');
   setText(q('review-count'),queue.length?(on&&!finished?'Question '+(index+1)+' of '+queue.length+' · ':'')+queue.length+' source question pages · '+queue.reduce((n,x)=>n+x.prompts,0)+' response fields':'No original source questions are assigned to this lesson.');
   setText(q('review-note'),!queue.length?'Study the original lesson material directly. No question or answer key has been invented for this lesson.':on?'Use Previous / Next Question here, not the narration slider. Questions printed together stay together so revealing the original slide does not spoil another question. Written answers use your own self-check, not automatic grading.':'Start a review of this lesson’s original source questions. Your answers save on this browser; review and lesson completion are separate.');
@@ -194,9 +194,14 @@
   presentation.textContent=presentationType()==='simulation'?'Optional simulation lesson · source course is paused. Play narration or step through measured demonstration points; manual inspection remains available.':presentationType()==='audio-only'?'Optional audio-only explanation · source course is paused.':presentationType()==='source-practice'?'Source practice lesson · questions, examples and references keep their reviewed instructional roles.':'Slideshow lesson · original images follow the narration; simulations are separate optional activities.';
   simulationControls.hidden=presentationType()!=='simulation';q('scene-previous').disabled=!c||cueIndexAt(s.time)<=0;q('scene-next').disabled=!c||cueIndexAt(s.time)>=c.cues.length-1;setText(q('scene-position'),c?'Demonstration point '+(cueIndexAt(s.time)+1)+' / '+c.cues.length:'');
   q('source-details').hidden=!!optionalClip;sourceStage.hidden=!!optionalClip||mode!=='guided';
-  card.hidden=!active;dock.hidden=!active||mode!=='guided'||inlineControlsVisible;card.classList.toggle('sc-exploring',mode==='explore');doc.body.classList.toggle('guided-course-active',active&&mode==='guided');resumeButton.hidden=!hasSaved;resumeButton.textContent='Continue Course · '+l.label+' · next: '+(next?.label||'final source lesson');
+  card.hidden=!active;dock.hidden=!active||mode!=='guided'||inlineControlsVisible;card.classList.toggle('sc-exploring',mode==='explore');doc.body.classList.toggle('guided-course-active',active&&mode==='guided');if(resumeButton.hidden===hasSaved)resumeButton.hidden=!hasSaved;
+  if(resumeButton.dataset.lesson!==l.id){
+    resumeButton.dataset.lesson=l.id;
+    resumeButton.textContent='Continue course';
+    resumeButton.setAttribute('aria-label','Continue course · '+l.label);
+  }
   setText(q('unit'),(optionalClip?'Optional '+(presentationType()==='simulation'?'simulation lesson':'audio explanation')+' · saved source unit ':'Unit ')+(i+1)+' / '+map.units.length+' · '+u.title);setText(q('title'),optionalClip?c?.title||l.label:l.label);setText(q('position'),(optionalClip?'Saved source lesson ':'Source lesson ')+(index+1)+' / '+map.lessons.length+' · PDF pp'+l.pages.join('–')+' · '+P.summary(data,l.id));setText(q('next'),optionalClip?'Return to saved lesson restores the exact source/audio position.':'What comes next: '+(next?next.label:'final source recap and route summary'));
-  q('guided').hidden=mode!=='guided';setText(q('mode'),mode==='guided'?'Explore':'Return to Course');q('return').hidden=!(optionalReturn||refresherReturn);q('previous').disabled=index===0;q('next-lesson').disabled=index===map.lessons.length-1;
+  q('guided').hidden=mode!=='guided';setText(q('mode'),mode==='guided'?studyLink(l).label:'Return to course');q('return').hidden=!(optionalReturn||refresherReturn);q('previous').disabled=index===0;q('next-lesson').disabled=index===map.lessons.length-1;
   card.querySelectorAll('[data-step]').forEach(e=>e.setAttribute('aria-current',String(e.dataset.step===s.stage)));
   const intro='Study '+l.label+' in its original source position (PDF pp'+l.pages.join('–')+'). Read or hear the explanation, optionally inspect or practice, then recap and Continue at your pace.';
   const stageText=s.stage==='intro'?intro:s.stage==='explanation'?(optionalClip?'Optional adapted recording; original source order is paused.':c?'Hear the approved adapted explanation, inspect its matching material, or read the source/transcript.':'No approved narration is mapped here. Read the original source text and diagrams, then Continue; it will not count as audio playback.'):s.stage==='activity'?'Optional activity: inspect the related view or try the source questions. Answers remain hidden until you choose Reveal. You may continue without a quiz or timer.':'Recap: revisit '+l.recap.headings.slice(0,5).join(' · ')+'. '+l.recap.prompt;
@@ -449,14 +454,76 @@
  }
  async function resume(){sourceRevealed=false;const p=returnPoint||data.position;optionalClip=p.optionalClip||null;data.position=copy(p);index=byLesson.get(p.lessonId);active=true;mode='guided';claim();render();showSource();if(clip()&&(data.position.stage==='explanation'||p.scene))return loadRecording({at:p.time,restore:p.scene});hideUnrelatedView();return true;}
  async function returnDetour(){const p=optionalReturn||refresherReturn;if(!p)return false;clearClip();optionalReturn=refresherReturn=null;optionalClip=null;index=byLesson.get(p.lessonId);return openLesson(index,{position:p});}
- async function activity(){if(!active)return;if(!optionalClip&&reviewQueue().length)return startReview();data.position.stage='activity';await enterExplore();const dest=lesson().practice.destination;
-  if(dest==='heart')await host.HeartV3Study.open();else if(dest==='respiratory')host.CardiorespiratoryStudy.open('respiratory');else if(dest==='lead')await LeadPlacementLab.open();else if(dest==='ecg')EcgStudy.open();else if(dest==='rhythm'&&typeof host.showEcg==='function')host.showEcg();render();
+ async function activity(){
+  if(!active)return;
+  if(!optionalClip&&reviewQueue().length)return startReview();
+  data.position.stage='activity';
+  await exploreLesson();
+  render();
  }
  async function openOptional(id,simulation=false){if(!recordings.has(id))return false;const saved=copy(optionalReturn||refresherReturn||point());clearClip();P.begin(data,'optional.audio.'+id);optionalReturn=saved;refresherReturn=null;optionalClip=id;data.position.stage='explanation';data.position.segment=0;data.position.time=0;data.position.optionalClip=id;data.position.presentation=simulation&&policy.canSimulate(recordings.get(id))?'simulation':'reading';delete data.position.checkpointNext;mode='guided';active=true;claim();render();return loadRecording({at:0});}
  async function loadSaved(){sourceRevealed=false;if(!hasSaved)return openLesson(0);index=byLesson.get(data.position.lessonId);active=true;mode='guided';optionalClip=data.position.optionalClip||null;claim();render();showSource();if(clip()&&(data.position.stage==='explanation'||data.position.scene))return loadRecording({at:data.position.time,restore:data.position.scene});hideUnrelatedView();return true;}
- function close(){enterExplore();active=false;render();}
+ function studyLink(l){
+  if(optionalClip&&presentationType()==='simulation')return {label:'Inspect this model',target:'current'};
+  if(optionalClip||reviewActive())return {label:'Explore study menu',target:'source'};
+  const p=l.pages[0],target=l.practice.destination;
+  if(target==='heart'){
+   if(p===123)return {label:'Open the four chambers',target,focus:'chambers'};
+   if(p===132)return {label:'Inspect the mitral valve',target,focus:'valves'};
+   if(p===208)return {label:'Trace the electrical signal',target,focus:'conduction'};
+   if([148,171,182,203].includes(p))return {label:'Follow blood flow',target,focus:'flow'};
+   return {label:'Explore the heart',target};
+  }
+  const page=data.position.sourcePage;
+  if(target==='respiratory'){
+   if(p===55)return {label:page===58?'Find the epiglottis':'Inspect the larynx',target,airwayLevel:'trachea',
+    landmark:page===58?'epiglottis':page===59?'thyroid':null};
+   if(page===60)return {label:'Follow the trachea',target,airwayLevel:'trachea',landmark:'rings'};
+   if(page===61||page===78)return {label:'Explore a conducting airway',target,airwayLevel:'terminal'};
+   if(page===62)return {label:'Find the first alveoli',target,airwayLevel:'respiratory'};
+   if(page===77||page===79||page===80)return {label:'Watch gas exchange',target,airwayLevel:'membrane'};
+   return {label:p===73?'Try a breathing cycle':'Explore the airways',target};
+  }
+  if(target==='ecg'&&((p>=366&&p<=437)||p===300||p===313)){
+   const step=page>=429&&page<=436?[0,0,1,2,2,3,4,5][page-429]:
+    Math.max(0,[376,392,409,415,420,428].indexOf(p));
+   return {label:step?'Try step '+(step+1)+' on an EKG':'Read an EKG together',target:'walkthrough',step};
+  }
+  return {target,label:({ecg:'Explore ECG waves',lead:'Try lead placement',rhythm:'Practice rhythm strips'})[target]||'Explore study menu'};
+ }
+ async function exploreLesson(){
+  if(!active||mode!=='guided')return;
+  const link=studyLink(lesson());
+  // Preserve this exact slide, paused audio and any in-progress response.
+  await enterExplore();
+  if(!active||mode!=='explore')return;
+  if(link.target==='current')return;
+  if(link.target==='walkthrough'&&host.EcgWalkthrough)host.EcgWalkthrough.open(link.step);
+  else if(link.target==='heart'){
+   await host.HeartV3Study.open();
+   if(link.focus&&active&&mode==='explore')host.HeartV3Study.focusLesson?.(link.focus);
+  }else if(link.target==='respiratory')host.CardiorespiratoryStudy.open('respiratory',{airwayLevel:link.airwayLevel,landmark:link.landmark});
+  else if(link.target==='lead')await LeadPlacementLab.open();
+  else if(link.target==='ecg')EcgStudy.open();
+  else if(link.target==='rhythm')host.showEcg();
+  else {
+   host.goHome();
+   (menu.querySelector('[data-lab]')||q('mode')).focus({preventScroll:true});
+  }
+  host.scrollTo(0,0);
+ }
+ function close(){
+  if(!active)return;
+  enterExplore();active=false;render();
+  host.goHome();
+  (hasSaved?resumeButton:start).focus({preventScroll:true});
+ }
  function startCourse(){optionalReturn=refresherReturn=null;delete data.detour;return openLesson(0);}
- listen(start,'click',startCourse);listen(resumeButton,'click',loadSaved);listen(q('close'),'click',close);listen(q('mode'),'click',()=>mode==='guided'?enterExplore():resume());listen(q('return'),'click',returnDetour);
+ listen(start,'click',startCourse);listen(resumeButton,'click',loadSaved);listen(q('close'),'click',close);listen(q('mode'),'click',async()=>{
+  if(mode==='guided')return exploreLesson();
+  await resume();
+  if(active&&mode==='guided'){host.scrollTo(0,0);q('mode').focus({preventScroll:true});}
+ });listen(q('return'),'click',returnDetour);
  listen(q('previous'),'click',()=>manualNext(-1));listen(q('next-lesson'),'click',()=>manualNext(1));listen(q('continue'),'click',advanceStage);
  listen(q('play'),'click',()=>inspect().playing?pause():error&&!needsGesture?loadRecording({at:data.position.time}):play());listen(dq('dock-play'),'click',()=>!clip()?advanceStage():inspect().playing?pause():error&&!needsGesture?loadRecording({at:data.position.time}):play());listen(q('replay'),'click',()=>seek(0));listen(q('seek'),'input',()=>seek(Number(q('seek').value)));
  listen(q('rate'),'change',()=>{data.preferences.rate=Number(q('rate').value);audio.playbackRate=data.preferences.rate;save(true);render();});listen(q('continuous'),'change',()=>{data.preferences.continuous=q('continuous').checked;save(true);render();});

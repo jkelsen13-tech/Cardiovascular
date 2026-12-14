@@ -49,8 +49,47 @@
     return [x*(1+.13*a*w),y-.42*a*w,z*(1+.16*a*w)+.025*a*w*radial];
   }
   function ribDeform([x,y,z],excursion) {const a=Math.max(0,excursion/.5),f=Math.max(0,Math.min(1,(1.6-y)/3.2));return [x*(1+.14*a*f*f),y+.035*a*f,z*(1+.17*a*f*f)];}
-  function diaphragmDeform([x,y,z],excursion) {const a=Math.max(0,excursion/.5),rad=Math.min(1,Math.hypot(x/1.86,z/1.18));return [x*(1+.14*a),y-.48*a*(1-.2*rad),z*(1+.17*a)];}
-  const api={defaults,parameters,constantStep,build,deform,ribDeform,diaphragmDeform};
+  function diaphragmDeform([x,y,z],excursion) {
+    const a=Math.max(0,excursion/.5);
+    const radius=Math.min(1,Math.hypot(x/diaphragmRadii[0],z/diaphragmRadii[1]));
+    // Ease the descent across the center of the tendon so its normal is continuous.
+    const rad=radius<.25?radius*(4*radius)*(2-4*radius):radius;
+    return [x*(1+.14*a),y-.48*a*(1-.2*rad),z*(1+.17*a)];
+  }
+  // The drawing and the clearance checks share these resting coordinates.
+  const diaphragmRadii=[1.96,1.27];
+  function diaphragmY(x,z) {
+    // Join the two domes with a rounded saddle. The slope matches |x|
+    // at each edge of this narrow central band and is zero at the midline.
+    const lateral=Math.abs(x)<.4 ? .20+x*x/.8:Math.abs(x);
+    const dome=Math.exp(-(((lateral-.91)/.88)**2+(z/1.04)**2));
+    // The posterior lung bases sit lower than the front in this atlas.
+    // Bring the domes toward the basal contour while leaving a display
+    // clearance for the entire supported range of the breathing model.
+    const crown=Math.exp(-(((lateral-.98)/.8)**2+((z-.118)/.55)**2));
+    const tendon=Math.exp(-((x/.87)**2+((z-.20)/.37)**2));
+    return -2.09+.47*dome+.12*Math.exp(-((x+.95)**2+z*z))-.077*x-.10*z*z+.385*crown+.16*tendon;
+  }
+  function ribArc(side,index){
+    const u=index/8,points=[],width=1.40+.82*Math.sin(.2+u*2.04)+.10*u*u;
+    const depth=1.12+.37*Math.sin(u*2.4)+.04*u*u;
+    for(let j=0;j<=18;j++){
+      const t=j/18,a=.13+t*(2.78-u*.32);
+      points.push([side*width*Math.sin(a),1.64-index*.384-.46*t-.12*Math.cos(a*1.3),-depth*Math.cos(a)]);
+    }
+    return {points,radius:.036+.013*u};
+  }
+  // For this linear model each vertex has a fixed displacement per litre.
+  // Compute the coefficient once. Retain the reference mesh for snapshots.
+  function motionOffsets(rest,move){
+    const delta=new Float32Array(rest.length);
+    for(let i=0;i<rest.length;i+=3){
+      const p=move([rest[i],rest[i+1],rest[i+2]],1);
+      delta[i]=p[0]-rest[i];delta[i+1]=p[1]-rest[i+1];delta[i+2]=p[2]-rest[i+2];
+    }
+    return delta;
+  }
+  const api={diaphragmY,diaphragmRadii,ribArc,motionOffsets,defaults,parameters,constantStep,build,deform,ribDeform,diaphragmDeform};
   root.RespiratoryMechanics=api;
   if(typeof module==='object')module.exports=api;
 })(typeof window==='object'?window:globalThis);

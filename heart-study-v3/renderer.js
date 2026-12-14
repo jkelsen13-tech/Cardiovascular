@@ -4,12 +4,12 @@
  function mount(host,options={}){
   const T=root.EcgThree,A=root.HeartV3Anatomy;if(!T||!A)throw Error('Local heart rendering dependencies are unavailable.');
   let disposed=false,state=null,detail=null,detailReturn=null,electricalView='off',electricalDisplay='full-pulse',yaw=0,pitch=.08,distance=9,target=[0,.25,0],mode='exterior',selected='',rotation=!!options.controls?.rotation,labels=options.controls?.labels!==false,labelSize=options.controls?.labelSize||15,leaderWidth=options.controls?.leaderWidth||2.5,visible=true,renderCount=0,lastDraw=0,lastCameraKey='',lastRenderCpuMs=0,dirty=true,lastRenderedDetailStage=null,renderedDetailObjectNames=[],protectedRegion=null,labelPlacement=null;
-  const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,.02,150);let projectionAspect=camera.aspect;const renderer=new T.WebGLRenderer({alpha:false,antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(root.devicePixelRatio||1,1.5));renderer.setClearColor(0x101c29,1);renderer.localClippingEnabled=true;
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,.02,150);let projectionAspect=camera.aspect;const renderer=new T.WebGLRenderer({alpha:false,antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(root.devicePixelRatio||1,1.5));renderer.setClearColor(0x101c29,1);renderer.localClippingEnabled=true;
   // WebGL getParameter synchronizes the command queue on software renderers.
   // Hardware identity is constant for this context; inspect() runs every frame.
   function readRendererType(){const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');return gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER);}
   let rendererType=readRendererType();
-  const anatomy=(root.HeartV3SourcedAnatomy||A).create(T);distance=12;target=[0,.65,-.25];scene.add(anatomy.group);scene.add(new T.HemisphereLight(0xf4ecdf,0x455c77,2.6));const key=new T.DirectionalLight(0xffffff,3.1);key.position.set(-4,6,8);scene.add(key);const fill=new T.DirectionalLight(0x8dbbdf,1.7);fill.position.set(5,1,-5);scene.add(fill);
+  const anatomy=(root.HeartV3SourcedAnatomy||A).create(T);distance=12;target=[0,.65,-.25];scene.add(anatomy.group);scene.add(new T.HemisphereLight(0xffefe7,0x4b617a,2.15));const key=new T.DirectionalLight(0xfff7ee,2.85);key.position.set(-4,6,8);scene.add(key);const fill=new T.DirectionalLight(0xbbd9f6,2.05);fill.position.set(5,1,-5);scene.add(fill);
   host.replaceChildren();host.style.position='relative';host.style.minWidth='0';const viewport=document.createElement('div');viewport.className='heart-v3-viewport';Object.assign(viewport.style,{position:'relative',width:'100%',height:'min(58vh,560px)',minHeight:'340px',overflow:'hidden',borderRadius:'12px',background:'#101c29'});host.append(viewport);
   const canvas=renderer.domElement;canvas.className='heart-v3-canvas';canvas.tabIndex=0;canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Working heart: arrow keys rotate; plus and minus zoom; Home returns to front. Select projected anatomical landmarks or use the structure list.');Object.assign(canvas.style,{display:'block',width:'100%',height:'100%',touchAction:rotation?'none':'pan-y'});viewport.append(canvas);
   const overlay=document.createElement('div');overlay.className='heart-v3-labels';Object.assign(overlay.style,{position:'absolute',inset:'0',pointerEvents:'none',overflow:'hidden'});viewport.append(overlay);
@@ -90,7 +90,14 @@
    const frame={renderCount,detailStage:lastRenderedDetailStage,detailObjectNames:renderedDetailObjectNames.slice()};options.onRender?.(frame);host.dispatchEvent(new CustomEvent('heartv3render',{detail:frame}));
   }
   function refreshLayout(){if(disposed)return;const w=viewport.clientWidth||640,h=viewport.clientHeight||460;renderer.setSize(w,h,false);camera.aspect=w/h;render();}
-  function select(id,notify=true){if(selected!==A.canonical(id)&&anatomy.inspect().inspectionValve)anatomy.setInspectionValve?.(null);selected=anatomy.select(id);render();if(notify)options.onSelect?.(selected);return selected;}
+  function select(id,notify=true){
+   return batchUpdate(()=>{
+    if(selected!==A.canonical(id)&&(anatomy.presentationInfo?.()||anatomy.inspect()).inspectionValve)anatomy.setInspectionValve?.(null);
+    selected=anatomy.select(id);render();
+    if(notify)options.onSelect?.(selected);
+    return selected;
+   });
+  }
   function sync(next){if(disposed)return;state=next?.sample||next;if(!state?.chambers)return;if(!detail)anatomy.sync(state);if(detail&&typeof detail.sync==='function')detail.sync(state);host.dataset.phase=state.phase||'';host.dataset.cycleTime=String(state.cycleTime??0);render();}
   function snapshot(){return {yaw,pitch,distance,target:target.slice(),mode,selected,rotation,labels,labelSize,leaderWidth,anatomy:anatomy.snapshot()};}
   function restoreSnapshot(s){if(!s||disposed)return;electricalView=s.anatomy?.conductionView||'off';electricalDisplay=s.anatomy?.conductionDisplay||'full-pulse';yaw=Number.isFinite(s.yaw)?s.yaw:0;pitch=Number.isFinite(s.pitch)?s.pitch:.08;distance=Number.isFinite(s.distance)?s.distance:9;target=Array.isArray(s.target)?s.target.slice():[0,.25,0];mode=s.mode||'exterior';selected=s.selected||'';rotation=!!s.rotation;labels=s.labels!==false;labelSize=s.labelSize||15;leaderWidth=s.leaderWidth||2.5;anatomy.restoreSnapshot(s.anatomy);canvas.style.touchAction=rotation?'none':'pan-y';updateCaption();render();}

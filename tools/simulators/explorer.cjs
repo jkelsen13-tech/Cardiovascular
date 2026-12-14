@@ -7,9 +7,20 @@ A.equal(metadata.derivedSha256,crypto.createHash('sha256').update(data).digest('
 const airways=geometry.window.RespiratoryTeachingData.find(d=>d.id==='airways');let end=0;
 for(const p of metadata.parts){A.equal(p.indexStart,end);A.equal(p.indexCount%3,0);end+=p.indexCount;A.ok(p.center.every(Number.isFinite));A.ok(p.bounds[0].every((v,i)=>v<=p.center[i]&&p.center[i]<=p.bounds[1][i]));}A.equal(end,airways.triangles*3);
 for(const n of E.nodes){A.ok(metadata.parts.find(p=>p.sourceName===n.sourceName),'missing source identity '+n.sourceName);if(n.stage>1)A.equal(E.byId[n.parent].stage,n.stage-1);}
+for(const branch of E.nodes.filter(n=>[2,3].includes(n.stage))){
+ const c=E.create();
+ c.preferBranch(branch.id);
+ A.equal(c.state().index,0,'Choosing a lobe keeps the whole model in view');
+ A.equal(c.state().path[branch.stage],branch.id);
+ c.select('membrane');
+ A.equal(c.state().path[branch.stage],branch.id,'Jumping to a cutaway retains the chosen lobe');
+ A.equal(c.preferBranch('left-upper-bronchus'),false);
+}
 for(const leaf of E.nodes.filter(n=>n.stage===4)){
  const c=E.create();c.select(leaf.id);const initial=c.state();for(let i=5;i<=12;i++){const s=c.next();A.equal(s.index,i);A.equal(s.side,leaf.side);A.equal(s.lobe,leaf.lobe);A.equal(s.sourceId,leaf.sourceName);A.equal(s.segment,leaf.id);A.equal(s.provenance,'instructional');}
  for(let i=11;i>=0;i--){const s=c.back();A.equal(s.index,i);A.equal(s.segment,leaf.id);A.equal(s.path[4],leaf.id);}
+ A.equal(c.preferBranch(leaf.parent),false);
+ A.equal(c.state().segment,leaf.id,'Reselecting a lobe retains the chosen segment');
  for(let i=1;i<=4;i++){c.select(initial.path[i]);A.equal(c.state().segment,leaf.id,'breadcrumb must preserve chosen descendant');}
 }
 A.ok(E.stages.every(s=>s.choices[s.answer]&&s.feedback&&s.observe&&s.scaleNote&&s.source.startsWith('https://openstax.org/')));

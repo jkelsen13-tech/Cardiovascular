@@ -1,0 +1,272 @@
+/* Keep the observation, anatomy and the shared breath clock together. */
+body:has(#cardiorespiratoryStudy[data-system=respiratory]:not(.hidden))>header {display:none}
+.study-lab .wrap:has(#cardiorespiratoryStudy[data-system=respiratory]:not(.hidden)) {
+  max-width:1320px;padding:10px clamp(10px,1.6vw,20px) 28px}
+#cardiorespiratoryStudy[data-system=respiratory] {
+  --sim-bg:#112537;--edge:#38536b;--text:#d6e6f2;--mint:#9aead8;
+  position:relative;margin-top:0;padding:clamp(12px,1.5vw,20px);line-height:1.43;
+  border:none;border-radius:16px;min-width:0}
+#cardiorespiratoryStudy [hidden] {display:none!important}
+#cardiorespiratoryStudy[data-system=respiratory] :is(button,select) {border-color:#526d84;background:#20384e;
+  border-radius:8px;min-height:44px;font-size:.91em;line-height:1.26;padding:8px 12px;font-weight:570;letter-spacing:0}
+#cardiorespiratoryStudy[data-system=respiratory] button:hover:not(:disabled) {background:#2b4862;border-color:#87b6cf}
+#cardiorespiratoryStudy[data-system=respiratory] :is(button,select,input,summary,canvas):focus-visible {outline:3px solid #ffdfa2;outline-offset:2px}
+#cardiorespiratoryStudy[data-system=respiratory] button:is([aria-pressed=true],[aria-current=step]) {
+  color:#c2fff4;background:#1b4e53;border:1px solid #74cbc0;outline:none}
+#cardiorespiratoryStudy[data-system=respiratory] button:is([aria-pressed=true],[aria-current=step]):focus-visible {outline:3px solid #ffdfa2}
+#cardiorespiratoryStudy[data-system=respiratory] .sim-head {margin:0;align-items:center;gap:8px}
+#cardiorespiratoryStudy[data-system=respiratory] .sim-head h2 {font-size:1.42em;font-weight:680;letter-spacing:-.55px;margin:0}
+#cardiorespiratoryStudy[data-system=respiratory] .sim-head .sim-controls {gap:6px;margin:0}
+#cardiorespiratoryStudy[data-system=respiratory] .sim-head button {font-size:.86em}
+#cardiorespiratoryStudy[data-system=respiratory]>.sim-muted,
+#cardiorespiratoryStudy [data-storage-status]:empty {display:none}
+#cardiorespiratoryStudy[data-system=respiratory] .sim-tabs {gap:4px;margin:6px 0 12px;padding:0 0 2px;border-bottom:1px solid var(--edge)}
+#cardiorespiratoryStudy[data-system=respiratory] .sim-tabs button {font-weight:560;font-size:.91em;
+  border:none;border-bottom:3px solid transparent;background:none;color:#c2d6e5;border-radius:0;padding:9px 14px;outline-offset:0}
+#cardiorespiratoryStudy[data-system=respiratory] .sim-tabs [aria-pressed=true] {border-bottom-color:var(--mint);color:var(--mint)}
+#cardiorespiratoryStudy .airway-workspace {display:grid;align-items:start;gap:12px 18px;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+.airway-workspace>* {min-width:0;grid-column:1/-1}
+.airway-workspace [data-load-status] {margin:5px 0 10px;color:var(--text)}
+.airway-workspace :has(>[data-organ-host][data-ready=true]:not([hidden]))>[data-load-status],
+.airway-workspace [data-organ-host]:not([hidden])~[data-fallback] {display:none}
+.airway-workspace [data-organ-host][data-dynamic=true]:not([hidden]) {
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(294px,28%,360px);align-items:start;gap:12px 16px}
+.airway-workspace .sim-breath-viewport {border-radius:12px;border:1px solid var(--edge);background:#0e2132;min-width:0;isolation:isolate}
+.airway-workspace .sim-breath-canvas {width:100%;min-height:0;height:clamp(325px,calc(100svh - 356px),575px)}
+.airway-workspace .sim-breath-canvas canvas {cursor:grab;height:100%;touch-action:pan-y}
+.airway-workspace .sim-breath-canvas canvas:active {cursor:grabbing}
+.airway-workspace .sim-breath-canvas canvas:focus-visible {outline-offset:-4px!important}
+.airway-workspace .sim-breath-side {font-size:.8em;color:#dfedf5;font-weight:550;background:#0b1c2ce8;padding:2px 7px;border-radius:5px}
+.airway-workspace .sim-breath-label {font-size:.88em;background:#2b3846;border:1px solid #deba86;border-radius:7px;
+  padding:6px 10px;line-height:1.22;color:#fff0d1;font-weight:590;max-width:65%}
+.airway-workspace .airway-graphics-controls {display:flex;gap:5px;align-items:center;position:absolute;right:10px;bottom:auto}
+#cardiorespiratoryStudy .airway-graphics-controls button {padding:6px 10px;background:#10293df2;border-color:#516981;font-size:.88em}
+#cardiorespiratoryStudy .airway-graphics-controls [data-breath-zoom],
+#cardiorespiratoryStudy .airway-graphics-controls [data-breath-fullscreen] {font-size:1.35em;line-height:1em;padding:4px}
+.airway-workspace .sim-breath-transport,.airway-workspace .sim-breath-viewport:not(:fullscreen) .sim-breath-transport {
+  display:grid;grid-template-columns:auto minmax(50px,1fr) auto;align-items:center;gap:12px;
+  background:#162f43;border-top:1px solid var(--edge);padding:8px 12px}
+.airway-workspace .sim-breath-transport input[type=range] {
+  width:100%;min-width:0;accent-color:var(--mint);padding:0;border:none;background:transparent;cursor:pointer;margin:0}
+.airway-workspace [data-breath-time] {font-size:.86em;font-weight:540;font-variant-numeric:tabular-nums;min-width:12ch;text-align:right}
+#cardiorespiratoryStudy[data-system=respiratory] [data-breath-play],#cardiorespiratoryStudy[data-system=respiratory] [data-airway-follow] {
+  color:#092e36;background:var(--mint);border:1px solid var(--mint);font-weight:680}
+#cardiorespiratoryStudy[data-system=respiratory] [data-breath-play]:hover,#cardiorespiratoryStudy[data-system=respiratory] [data-airway-follow]:hover {background:#bcfaeb}
+#cardiorespiratoryStudy[data-system=respiratory] [data-breath-play] {min-width:106px}
+.airway-workspace .sim-breath-journey-toolbar {display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;
+  gap:10px;background:#162f43;border-top:1px solid var(--edge);padding:8px 12px}
+.airway-workspace .sim-breath-journey-toolbar label {display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;min-width:0;font-size:inherit}
+.airway-workspace .sim-breath-journey-toolbar label span {font-size:.78em;color:#b4d3e6;flex:none;white-space:nowrap}
+#cardiorespiratoryStudy .sim-breath-journey-toolbar select {max-width:100%;min-width:0;color:#fff;flex:1 1 auto;padding:6px 8px;text-overflow:ellipsis}
+#cardiorespiratoryStudy .sim-breath-origin-caption {font-size:.82em;line-height:1.35;color:#c4dced;border-color:var(--edge);padding:8px 12px;margin:0}
+.airway-workspace .sim-breath-viewport:fullscreen {display:flex;flex-direction:column;justify-content:flex-start;overflow:auto}
+.airway-workspace .sim-breath-viewport:fullscreen .sim-breath-canvas {height:auto;flex:1 0 155px}
+.airway-workspace .sim-breath-viewport:fullscreen [data-exit-breath-fullscreen] {position:absolute;right:8px;top:8px;z-index:3}
+.airway-workspace .sim-breath-viewport:fullscreen [data-breath-fullscreen] {display:none}
+.airway-guide {min-width:0}
+.airway-intro {background:#1c3448;padding:16px;border:1px solid var(--edge);border-radius:12px}
+.airway-guide [data-airway-source] {font-size:.73em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8ae2cd}
+#cardiorespiratoryStudy [data-airway-title] {font-weight:680;letter-spacing:-.35px;line-height:1.3;font-size:1.25em;text-transform:none;margin:4px 0 8px}
+#cardiorespiratoryStudy [data-airway-task],#cardiorespiratoryStudy [data-airway-note] {font-size:.91em;line-height:1.46;margin:9px 0 13px}
+#cardiorespiratoryStudy [data-airway-note] {margin-top:14px;color:#d0e2ed;font-size:.86em;
+  padding:1px 0 1px 12px;border-left:3px solid #7fc1ca}
+.airway-guide :is(select, [data-airway-follow]) {width:100%}
+.airway-guide [data-breath-layers] label,.airway-guide [data-airway-gases] label,.airway-options label {display:block;color:#b6cfdf;font-size:.9em}
+#cardiorespiratoryStudy .airway-guide select {display:block;min-width:0;font-size:1em;padding:9px 8px;margin-top:5px;background:#10293c}
+.airway-tools,.airway-toggles,.airway-features {display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#cardiorespiratoryStudy :is(.airway-tools,.airway-toggles,.airway-features) button {flex:1 1 auto;padding:7px 9px;font-size:.84em}
+#cardiorespiratoryStudy [data-gas-key] {display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82em}
+.gas-oxygen {color:#70edff}
+.gas-carbon {color:#ffda83}
+.airway-guide .airway-settings {margin-top:8px}
+.airway-options {padding:5px 0 10px}
+.airway-options label {min-height:35px;line-height:1.2}
+.airway-options .airway-toggles {margin-bottom:12px}
+#cardiorespiratoryStudy .airway-options label:has(input[type=checkbox]) {display:inline-flex;padding:0 8px 0 0;align-items:center;gap:7px;cursor:pointer;min-height:44px}
+#cardiorespiratoryStudy .airway-options input[type=checkbox] {width:20px;height:20px;min-height:auto;accent-color:var(--mint)}
+#cardiorespiratoryStudy .airway-options p {font-size:.84em;color:#c2d6e5}
+.airway-workspace summary {font-weight:600;cursor:pointer;color:#c6e7ef;font-size:.94em;min-height:44px;padding:11px 0}
+.airway-reference {min-width:0;grid-column:1/-1}
+#cardiorespiratoryStudy .airway-reference .resp-explorer {background:transparent;border:none;padding:0;margin:0}
+.airway-workspace .airway-method,.airway-workspace .airway-supplement,.airway-workspace .airway-route {border-top:1px solid var(--edge)}
+#cardiorespiratoryStudy .airway-workspace .airway-method p {font-size:.92em;color:var(--text)}
+#cardiorespiratoryStudy .airway-workspace .airway-reference [data-explorer-learning] {background:#1b3348;
+  padding:16px;border-radius:12px;border:1px solid var(--edge);margin-top:6px}
+#cardiorespiratoryStudy .airway-reference [data-explorer-observe] {display:none}
+.airway-reference [data-explorer-learning] fieldset {padding:0;border:0;margin:0}
+.airway-reference [data-explorer-learning] fieldset legend {font-weight:650;line-height:1.45}
+.airway-reference [data-explorer-choices] {display:flex;flex-wrap:wrap;gap:10px 20px;margin:8px 0}
+.airway-reference [data-explorer-choices] label {cursor:pointer}
+#cardiorespiratoryStudy .airway-reference [data-explorer-choices] input[type=radio] {accent-color:var(--mint);margin:0}
+.airway-reference [data-explorer-feedback]:empty {display:none}
+#cardiorespiratoryStudy .airway-reference [data-explorer-feedback] {font-size:.93em;line-height:1.55;color:#b4ebe0}
+.airway-workspace .airway-displays {margin:16px 0 6px}
+#cardiorespiratoryStudy .airway-workspace .airway-display-note {color:#a8c8da;font-size:.83em;margin:6px 0}
+#cardiorespiratoryStudy .airway-workspace [data-course-breathing] {grid-column:1;position:sticky;top:10px}
+#cardiorespiratoryStudy .airway-workspace .airway-capnography {grid-column:2}
+#cardiorespiratoryStudy .airway-workspace .sim-card {background:#1a3247;border-color:var(--edge);border-radius:12px}
+#cardiorespiratoryStudy .airway-workspace .sim-card h3 {text-transform:none;letter-spacing:-.2px}
+#cardiorespiratoryStudy[data-text-scale="2"] .airway-workspace [data-organ-host][data-dynamic=true] {grid-template-columns:minmax(0,1fr)}
+#cardiorespiratoryStudy[data-text-scale="2"] .airway-workspace :is([data-course-breathing],.airway-capnography) {grid-column:1/-1;position:static}
+#cardiorespiratoryStudy[data-text-scale="2"] .airway-workspace .airway-graphics-controls {position:static;justify-content:center;flex-wrap:wrap}
+#cardiorespiratoryStudy[data-text-scale="2"] .airway-workspace :is(.sim-breath-transport,.sim-breath-journey-toolbar) {display:flex;flex-wrap:wrap}
+#cardiorespiratoryStudy[data-text-scale="2"] .sim-breath-journey-toolbar label {order:-1;width:100%;flex-wrap:wrap}
+@media(max-width:910px){
+  .airway-workspace [data-organ-host][data-dynamic=true]:not([hidden]) {grid-template-columns:minmax(0,1fr)}
+  .airway-workspace .sim-breath-canvas {height:clamp(315px,42svh,475px)}
+  .airway-guide .airway-intro {padding:15px}
+  #cardiorespiratoryStudy .airway-workspace {grid-template-columns:minmax(0,1fr)}
+  #cardiorespiratoryStudy .airway-workspace :is([data-course-breathing],.airway-capnography) {grid-column:1/-1;position:static}
+  #cardiorespiratoryStudy .airway-graphics-controls {position:static;display:flex;gap:5px;justify-content:center;padding:4px 5px 7px}
+  #cardiorespiratoryStudy .sim-breath-journey-toolbar label span {display:none}
+}
+@media(max-width:650px){
+  .study-lab .wrap:has(#cardiorespiratoryStudy[data-system=respiratory]:not(.hidden)) {padding:6px}
+  #cardiorespiratoryStudy[data-system=respiratory] {padding:10px;border-radius:12px}
+  #cardiorespiratoryStudy[data-system=respiratory] .sim-head {justify-content:space-between}
+  #cardiorespiratoryStudy[data-system=respiratory] .sim-head h2 {font-size:1.2em}
+  #cardiorespiratoryStudy[data-system=respiratory] .sim-head .sim-controls {display:contents}
+  #cardiorespiratoryStudy[data-system=respiratory] .sim-head [data-heart-v3-return] {display:none}
+  #cardiorespiratoryStudy[data-system=respiratory] .sim-head [data-home] {font-size:.82em;padding-inline:8px}
+  #cardiorespiratoryStudy[data-system=respiratory] .sim-head [data-text-size] {font-size:.73em;padding-inline:7px}
+  #cardiorespiratoryStudy[data-system=respiratory] .sim-tabs {justify-content:flex-start;gap:0}
+  #cardiorespiratoryStudy[data-system=respiratory] .sim-tabs button {padding:6px 7px;font-size:.79em}
+  .airway-workspace .sim-breath-canvas {height:clamp(270px,37svh,388px)}
+  #cardiorespiratoryStudy .sim-breath-journey-toolbar,#cardiorespiratoryStudy .sim-breath-transport {padding:6px;gap:6px}
+  #cardiorespiratoryStudy .sim-breath-journey-toolbar :is(button,select),#cardiorespiratoryStudy[data-system=respiratory] [data-breath-play] {font-size:.84em;padding:6px 8px}
+  #cardiorespiratoryStudy[data-system=respiratory] [data-breath-play] {min-width:91px}
+  .airway-workspace [data-breath-time] {font-size:.79em;min-width:10ch}
+  .airway-workspace .sim-breath-side {font-size:.75em}
+  .airway-reference [data-explorer-choices] {gap:6px}
+  #cardiorespiratoryStudy .airway-reference [data-explorer-choices] label {width:100%;flex-wrap:nowrap;font-size:.92em}
+}
+@media(max-width:365px){
+  #cardiorespiratoryStudy[data-system=respiratory] .sim-head h2 {font-size:1.04em}
+  #cardiorespiratoryStudy[data-system=respiratory] .sim-head {gap:5px}
+  #cardiorespiratoryStudy[data-system=respiratory] .sim-tabs button {font-size:.73em;padding:6px 5px}
+  #cardiorespiratoryStudy .sim-breath-journey-toolbar :is(button,select) {padding:6px 4px}
+}
+
+#cardiorespiratoryStudy .airway-caliber {padding:10px 12px;margin:10px 0;background:#102235;border:1px solid #38536b;border-radius:9px}
+#cardiorespiratoryStudy .airway-caliber label {display:block;font-size:.95em;font-weight:650}
+#cardiorespiratoryStudy .airway-caliber input {display:block;width:100%;margin:0;min-height:42px;accent-color:#9aead8}
+#cardiorespiratoryStudy .airway-caliber>div {display:flex;gap:10px;align-items:center;font-size:.95em;font-weight:650;color:#a6f4e2}
+#cardiorespiratoryStudy .airway-caliber svg {flex:none}
+#cardiorespiratoryStudy .airway-caliber p {font-size:.89em;margin:7px 0 0;color:#d6e6f2}
+
+#cardiorespiratoryStudy[data-system=respiratory] button:is([data-airway-follow],[data-breath-play]):is(:hover,:focus-visible,[aria-pressed=true]) {
+  background:#baf9e9;color:#092e36;border-color:#baf9e9
+}
+
+/* The selectable illustration keeps the same thirteen levels, orientation,
+   timing and predictions available on a phone without WebGL. */
+#cardiorespiratoryStudy .lung-paper {
+  display:grid;grid-template-columns:minmax(0,1.9fr) minmax(305px,1fr);
+  gap:14px 18px;align-items:start
+}
+.lung-plate {background:radial-gradient(ellipse at 48% 37%,#183048,#0e2132 77%);min-width:0;
+  border-radius:12px;overflow:hidden;border:1px solid var(--edge)}
+#cardiorespiratoryStudy .lung-shortcuts {display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px 5px}
+#cardiorespiratoryStudy .lung-shortcuts button {font-size:.87em;min-height:43px;flex:1;padding:6px}
+#cardiorespiratoryStudy [data-li-art] svg {
+  width:100%;display:block;height:clamp(326px,calc(100svh - 437px),532px);max-height:none;background:none;
+  border:none;margin:0;touch-action:pan-y pinch-zoom
+}
+#cardiorespiratoryStudy [data-li-art] [data-li-part] {cursor:pointer}
+#cardiorespiratoryStudy [data-li-art] [data-li-part]:is(:hover,:focus-visible) {filter:brightness(1.18)}
+#cardiorespiratoryStudy [data-li-art] [data-li-part]:focus-visible {outline:3px solid #ffe0a2;outline-offset:2px}
+#cardiorespiratoryStudy [data-li-art] [data-li-part][aria-pressed=true] {
+  filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 4px #ffb459) brightness(1.1)
+}
+#cardiorespiratoryStudy [data-li-art] .li-lobes [aria-pressed=true] path {stroke:#fff9db;stroke-width:5px}
+#cardiorespiratoryStudy [data-li-art] .li-bronchi [aria-pressed=true] path:first-child,
+#cardiorespiratoryStudy [data-li-art] .li-segments [aria-pressed=true] path:first-child {stroke:#fe9337}
+#cardiorespiratoryStudy [data-li-art] [data-supplied] path {fill:#ffb25c;stroke:#fff2c7;stroke-width:6px}
+#cardiorespiratoryStudy [data-li-art] :is([data-li-wind],[data-li-gas],[data-li-blood],text) {pointer-events:none}
+#cardiorespiratoryStudy [data-li-art] text {
+  text-anchor:middle;font-family:system-ui,sans-serif;font-weight:650;stroke:#102538ba;stroke-width:5;
+  stroke-linejoin:round;paint-order:stroke;letter-spacing:0
+}
+#cardiorespiratoryStudy [data-li-art]:not(.show-names) text {visibility:hidden}
+.li-caption {display:flex;align-items:center;justify-content:space-between;gap:3px 10px;flex-wrap:wrap;
+  padding:4px 13px 12px;font-size:.91em}
+.li-caption strong {color:#f9dbad}
+.li-caption span {color:#c5dfed}
+#cardiorespiratoryStudy .lung-plate .sim-breath-journey-toolbar {grid-template-columns:auto minmax(0,1fr) auto}
+#cardiorespiratoryStudy[data-system=respiratory] .lung-paper :is([data-li-play],[data-li-forward]) {
+  background:var(--mint);border-color:var(--mint);color:#092e36;font-weight:710
+}
+#cardiorespiratoryStudy[data-system=respiratory] .lung-paper :is([data-li-play],[data-li-forward]):hover {background:#c7fff1;color:#092e36}
+#cardiorespiratoryStudy .lung-paper [data-li-play] {min-width:106px}
+.lung-paper output {text-align:right;color:#dceaf3;font-size:.91em;font-variant-numeric:tabular-nums}
+.lung-sidebar {min-width:0}
+.lung-sidebar .li-mode {font-size:.76em;text-transform:uppercase;letter-spacing:.06em;color:var(--mint);font-weight:640}
+#cardiorespiratoryStudy .lung-sidebar h3 {font-size:1.25em;line-height:1.18;font-weight:700;letter-spacing:-.3px;
+  margin:5px 0;color:white;text-transform:none}
+#cardiorespiratoryStudy .lung-sidebar :is([data-li-tip],[data-li-note]) {margin:10px 0 13px;line-height:1.46;font-size:.93em}
+#cardiorespiratoryStudy .lung-sidebar [data-li-note] {border-left:3px solid #75c8ba;
+  font-size:.89em;color:#ccdde9;margin-top:14px;padding:0 0 0 11px}
+#cardiorespiratoryStudy .lung-sidebar :is([data-li-width],[data-li-gases],select) {display:block;min-width:0;width:100%;margin:10px 0 5px}
+#cardiorespiratoryStudy .lung-sidebar :is([data-li-transparent],[data-li-forward]) {width:100%}
+#cardiorespiratoryStudy .lung-sidebar [data-li-width] input {display:block;width:100%;accent-color:var(--mint);padding:0;border:none;margin:10px 0}
+#cardiorespiratoryStudy .lung-sidebar [data-li-width] small {display:block;color:#bfd5e4}
+#cardiorespiratoryStudy .lung-sidebar [data-li-area] {color:#c7f3ec;font-size:.91em}
+#cardiorespiratoryStudy .lung-sidebar .li-settings {padding:0}
+#cardiorespiratoryStudy .lung-sidebar .airway-reference {padding-bottom:5px}
+#cardiorespiratoryStudy .lung-sidebar .resp-explorer [data-explorer-learning] {margin-top:10px}
+#cardiorespiratoryStudy .lung-sidebar .resp-explorer [data-explorer-choices] label {display:flex;align-items:center;min-height:41px}
+#cardiorespiratoryStudy .lung-sidebar .airway-route {margin-top:0}
+#cardiorespiratoryStudy :is(.lung-plate,.lung-sidebar,.lung-paper) * {min-width:0;overflow-wrap:anywhere}
+#cardiorespiratoryStudy .lung-paper [data-diagram-equivalent] {margin:5px 15px}
+#cardiorespiratoryStudy[data-text-scale="2"] .lung-paper {grid-template-columns:minmax(0,1fr)}
+@media(min-width:1011px) and (min-height:765px) {
+  #cardiorespiratoryStudy[data-text-scale="1"] .lung-plate {position:sticky;top:8px}
+}
+@media(max-width:950px) {
+  #cardiorespiratoryStudy .lung-paper {grid-template-columns:minmax(0,1fr)}
+  #cardiorespiratoryStudy [data-li-art] svg {height:clamp(264px,42svh,455px)}
+}
+@media(max-width:650px) {
+  #cardiorespiratoryStudy .lung-shortcuts {gap:3px;padding:6px 6px 2px}
+  #cardiorespiratoryStudy .lung-shortcuts button {font-size:.81em;padding-inline:3px}
+  #cardiorespiratoryStudy .lung-shortcuts [data-resp-view=exchange] {flex:1.26}
+  #cardiorespiratoryStudy [data-li-art] svg {height:clamp(193px,72vw,350px)}
+  .li-caption {font-size:.84em;padding:4px 9px 8px}
+  #cardiorespiratoryStudy .lung-plate :is(.sim-breath-transport,.sim-breath-journey-toolbar) {padding:6px 7px;gap:6px}
+  #cardiorespiratoryStudy .lung-plate :is(button,select) {padding:6px 7px;font-size:.83em}
+  #cardiorespiratoryStudy .lung-plate [data-li-play] {min-width:84px}
+  #cardiorespiratoryStudy .lung-plate output {font-size:.8em}
+  #cardiorespiratoryStudy .lung-sidebar .airway-intro {padding:12px}
+}
+
+#cardiorespiratoryStudy .airway-reference.resp-explorer {padding:0;background:transparent;border:none;margin-top:4px}
+#cardiorespiratoryStudy .airway-reference.resp-explorer [data-explorer-learning] {padding:11px 12px}
+#cardiorespiratoryStudy .li-settings .sim-controls {margin-top:0}
+#cardiorespiratoryStudy .li-settings .sim-controls label {display:flex}
+#cardiorespiratoryStudy .lung-sidebar [data-explorer-path] {gap:5px}
+#cardiorespiratoryStudy [data-li-art] .li-lobes [data-supplied] path {fill:#ffb25c}
+
+#cardiorespiratoryStudy .sim-breath-viewport [data-airway-gases] {
+  display:flex;align-items:center;justify-content:space-between;gap:6px 14px;padding:6px 12px;
+  background:#13293a;border-top:1px solid var(--edge);flex-wrap:wrap
+}
+#cardiorespiratoryStudy [data-airway-gases] label {font-size:.9em;display:flex;align-items:center;gap:9px}
+#cardiorespiratoryStudy [data-airway-gases] select {display:block;min-width:0;padding:6px 8px;margin:0}
+#cardiorespiratoryStudy .sim-breath-viewport [data-gas-key] {margin:0;font-size:.88em;gap:4px 12px}
+#cardiorespiratoryStudy [data-airway-gases] .gas-oxygen {color:#7ef4fa}
+#cardiorespiratoryStudy [data-airway-gases] .gas-carbon {color:#ffe099}
+#cardiorespiratoryStudy [data-airway-gases] .gas-carbon[hidden],
+#cardiorespiratoryStudy [data-airway-gases] .gas-oxygen[hidden] {display:none}
+@media(max-width:650px) {
+  #cardiorespiratoryStudy .sim-breath-viewport [data-airway-gases] {justify-content:center;padding:6px 8px 9px;font-size:.95em}
+  #cardiorespiratoryStudy .sim-breath-viewport [data-airway-gases] label {width:100%;justify-content:space-between}
+  #cardiorespiratoryStudy .sim-breath-viewport [data-airway-gases] select {flex:1}
+  #cardiorespiratoryStudy .sim-breath-viewport [data-gas-key] {font-size:.83em}
+}
+
+#cardiorespiratoryStudy[data-system=respiratory] .airway-workspace [data-load-status]:has([data-breath-stay]) {
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 10px;
+  border:1px solid #4f7184;background:#152f43;font-size:.93em;border-radius:10px
+}
+#cardiorespiratoryStudy[data-system=respiratory] button[data-breath-stay] {color:var(--mint);border-color:#698e94}

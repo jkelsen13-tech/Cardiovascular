@@ -1,0 +1,278 @@
+/* Heart lessons use one set of controls, in the same order at every width. */
+body.h3-active>header {display:none}
+body.h3-active .wrap {max-width:1370px;padding:10px clamp(10px,1.6vw,20px) 28px}
+#heartV3Study.h3-learning {
+  --edge:#38536b;--paper:#14293d;--quiet:#bad0e1;--mint:#a1eddb;
+  margin:0 auto;background:#0f1e30;border:0;padding:clamp(12px,1.5vw,20px);line-height:1.42}
+#heartV3Study.h3-learning .h3-heading {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:0;border:0}
+#heartV3Study.h3-learning h2 {font-size:1.52em;letter-spacing:-.03em;margin:0}
+#heartV3Study.h3-learning :is(button,select) {min-height:44px;font-size:.91em;line-height:1.26;font-weight:570;
+  cursor:pointer;letter-spacing:0;padding:8px 12px;border:1px solid #50677f;border-radius:8px;background:#20384e;color:#e5f2fa}
+#heartV3Study.h3-learning button:disabled {cursor:default;opacity:.56}
+#heartV3Study.h3-learning button:hover:not(:disabled) {background:#2b4862;border-color:#87b6cf}
+#heartV3Study.h3-learning button[aria-pressed=true] {background:#194b50;border:1px solid #74cbc0;color:#c2fff4;box-shadow:none}
+#heartV3Study.h3-learning :is(button,select,summary,input,canvas):focus-visible {outline:3px solid #ffdf92;outline-offset:2px}
+#heartV3Study.h3-learning .h3-pocket-state,
+#heartV3Study.h3-learning .h3-secondary-modes:empty,
+#heartV3Study.h3-learning .h3-viewbar:empty {display:none}
+#heartV3Study.h3-learning .h3-workspace {margin-top:12px}
+#heartV3Study.h3-learning :is(.heart-topics,.heart-scene-tools,.heart-lesson-top,.heart-under,.h3-viewbar,.heart-support) {
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#heartV3Study.h3-learning .heart-lesson-top {justify-content:space-between}
+#heartV3Study.h3-learning .heart-lesson-top button {padding-inline:13px}
+#heartV3Study.h3-learning .heart-scene-tools {font-size:.92em}
+#heartV3Study.h3-learning .heart-scene-tools button {background:transparent;border-color:var(--edge);color:#cee5f2}
+#heartV3Study.h3-learning .heart-scene-tools .h3-touch-lock {min-height:44px;margin:0 4px;cursor:pointer;color:#d1e6f2}
+#heartV3Study.h3-learning .heart-hint {color:#c6dcea;margin:9px 0 13px;font-size:.95em}
+#heartV3Study.h3-learning .h3-teaching-grid {display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,29vw,372px);align-items:start;gap:14px}
+#heartV3Study.h3-learning .h3-organ-column {display:block;min-width:0;max-width:100%}
+#heartV3Study.h3-learning .h3-stage {height:clamp(405px,calc(100svh - 360px),680px);min-height:0;border:1px solid var(--edge);
+  background:radial-gradient(ellipse at 50% 48%,#263e51,#0b1625 82%);border-radius:13px;scroll-margin-top:8px}
+#heartV3Study.h3-learning .h3-teaching-shell:is(:fullscreen,.h3-expanded) .h3-stage {height:clamp(455px,calc(100svh - 258px),900px)}
+#heartV3Study.h3-learning .h3-stage-exit {font-size:.85em;padding:6px 10px;background:#102134eb}
+#heartV3Study.h3-learning .h3-transport {display:block;padding:9px 12px 0;margin:9px 0 0;
+  background:#172d42;border:1px solid var(--edge);border-radius:12px 12px 0 0}
+#heartV3Study.h3-learning .h3-transport .h3-toolbar {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#heartV3Study.h3-learning .h3-transport .h3-toolbar label {margin:0 0 0 auto;display:flex;align-items:center;width:auto;gap:6px;font-size:.96em}
+#heartV3Study.h3-learning .h3-transport button[data-h3-action=play] {background:var(--mint);color:#0b343d;min-width:78px;text-align:center;border-color:var(--mint);font-weight:750}
+#heartV3Study.h3-learning .h3-transport :is(button,select) {padding:8px 12px}
+#heartV3Study.h3-learning .h3-scrub-label {display:grid;grid-template-columns:auto minmax(54px,1fr) auto;
+  margin:2px 0;color:#d4e1eb;gap:10px;font-size:.88em}
+#heartV3Study.h3-learning .h3-scrub-label output {font-variant-numeric:tabular-nums;white-space:nowrap;color:#dcf3f5}
+#heartV3Study.h3-learning .h3-live-phase {display:block;padding:0 12px 9px;margin:0;
+  background:#172d42;border:1px solid var(--edge);border-top:0;border-radius:0 0 12px 12px}
+#heartV3Study.h3-learning .h3-live-phase p {display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;
+  font-size:.9em;margin:0;font-weight:520;color:#d0e3f3}
+#heartV3Study.h3-learning .h3-live-phase strong {color:var(--mint)}
+#heartV3Study.h3-learning .heart-stage-note {margin:9px 0;color:var(--quiet);font-size:.85em}
+#heartV3Study.h3-learning .heart-under {align-items:flex-start;gap:6px 15px;justify-content:flex-start}
+#heartV3Study.h3-learning .heart-under details[open] {flex-basis:100%;order:3}
+#heartV3Study.h3-learning .heart-under>button {background:none;border:0;text-decoration:underline;color:#c3e8ff}
+#heartV3Study.h3-learning details.heart-tools {margin:0;padding:0;border:0}
+#heartV3Study.h3-learning .heart-tools summary {font-size:.94em;min-height:44px;padding:11px 0;color:#c3e8ff}
+#heartV3Study.h3-learning .heart-tools .h3-viewbar {margin:4px 0 8px;gap:6px 18px}
+#heartV3Study.h3-learning .h3-phase-tools {display:block}
+#heartV3Study.h3-learning .h3-live-panel {display:flex;flex-flow:column;gap:12px;padding:15px 16px;
+  font-size:.93em;background:var(--paper);border-color:var(--edge);line-height:1.43}
+#heartV3Study.h3-learning .h3-live-panel>* {order:0;max-width:100%}
+#heartV3Study.h3-learning .h3-live-panel :is(button,select) {font-size:.96em}
+#heartV3Study.h3-learning .h3-live-panel>details.heart-tools {border-top:1px solid var(--edge);margin-bottom:-8px}
+#heartV3Study.h3-learning .h3-live-panel .heart-name {margin:0;padding:0;border:0}
+#heartV3Study.h3-learning .heart-name h3 {font-size:1.34em;line-height:1.15;letter-spacing:-.015em;color:#f3f9fc;margin:.34em 0}
+#heartV3Study.h3-learning .heart-name p,#heartV3Study.h3-learning .heart-practice p {
+  font-size:.8em;color:var(--mint);font-weight:680;letter-spacing:.075em;margin:0;text-transform:uppercase}
+#heartV3Study.h3-learning .heart-name>div {color:#d6e7f2}
+#heartV3Study.h3-learning .heart-select label {margin:0;font-weight:630}
+#heartV3Study.h3-learning .heart-select select,#heartV3Study.h3-learning .heart-practice>button {width:100%}
+#heartV3Study.h3-learning .heart-practice>button {background:#213e51;color:#c9f9f2;border-color:#558a98;text-align:center}
+#heartV3Study.h3-learning [data-heart-question] {padding:12px;background:#15383f;border-radius:9px}
+#heartV3Study.h3-learning [data-heart-question] strong {display:block;margin:6px 0}
+#heartV3Study.h3-learning [data-heart-question] [role=status]:not(:empty) {margin:0 0 8px;color:#ffdfb0}
+#heartV3Study.h3-learning [data-heart-question] [data-correct=true]:not(:empty) {color:#b7ffdb}
+#heartV3Study.h3-learning .h3-chamber-legend {display:none}
+#heartV3Study.h3-learning[data-heart-topic=chambers] .h3-chamber-legend,
+#heartV3Study.h3-learning .heart-compare,
+#heartV3Study.h3-learning .h3-valve-cards,
+#heartV3Study.h3-learning .h3-valve-views,
+#heartV3Study.h3-learning .h3-electrical-key {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}
+#heartV3Study.h3-learning .h3-chamber-legend button {padding:9px 7px;line-height:1.28}
+#heartV3Study.h3-learning .h3-chamber-legend [data-h3-chamber^=r] {border-left:4px solid #7fc9ff}
+#heartV3Study.h3-learning .h3-chamber-legend [data-h3-chamber^=l] {border-left:4px solid #ff9287}
+#heartV3Study.h3-learning .h3-chamber-legend [data-h3-chamber=la] {grid-area:1/2}
+#heartV3Study.h3-learning .h3-live-valves {padding:0;margin:0;border:0}
+#heartV3Study.h3-learning .h3-live-valves h3 {font-size:1em;margin:0 0 .55em;color:#deeffb}
+#heartV3Study.h3-learning .h3-valve-cards button {display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:4px;padding:8px;min-height:48px}
+#heartV3Study.h3-learning .h3-valve-cards button strong {font-size:.85em;color:#c5d8e6}
+#heartV3Study.h3-learning .h3-valve-cards button[data-open=true] strong {color:#9ff6d6}
+#heartV3Study.h3-learning .heart-cycle-cue {display:grid;gap:3px;padding:9px 12px;border-radius:8px;
+  background:#102235;border-left:3px solid #76cbbd;color:#d7e6ee}
+#heartV3Study.h3-learning .heart-cycle-cue strong {color:var(--mint)}
+#heartV3Study.h3-learning .heart-support button {flex:1 0 5em;padding-inline:6px}
+#heartV3Study.h3-learning .h3-electrical-state {grid-column:1/-1}
+#heartV3Study.h3-learning .h3-electrical-state small {display:none}
+#heartV3Study.h3-learning [data-h3-teaching-plot] svg {width:100%;height:auto}
+#heartV3Study.h3-learning .h3-live-trace {margin:0}
+#heartV3Study.h3-learning .h3-flow-toolbar {padding:0;background:transparent;border:0}
+#heartV3Study.h3-learning .h3-flow-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#heartV3Study.h3-learning .h3-flow-controls label {order:-1;grid-column:1/-1;margin:0}
+#heartV3Study.h3-learning .h3-flow-controls label select {width:100%}
+#heartV3Study.h3-learning .h3-flow-description {display:block}
+#heartV3Study.h3-learning .heart-explanation .h3-representation-badge {display:block}
+#heartV3Study.h3-learning .h3-status {display:block}
+#heartV3Study.h3-learning .h3-inspector {scroll-margin-top:15px}
+#heartV3Study.h3-learning .h3-course-notes {margin:0}
+#heartV3Study.h3-learning.h3-text-large .h3-teaching-grid {grid-template-columns:minmax(0,1fr)}
+#heartV3Study.h3-learning.h3-text-large .h3-live-panel {font-size:1em}
+@media(min-width:1050px) and (min-height:760px) {
+  #heartV3Study.h3-learning .h3-organ-column {position:sticky;top:8px;align-self:start}
+  #heartV3Study.h3-learning .h3-organ-column:has(details[open]) {position:static}
+}
+@media(max-width:920px){
+  #heartV3Study.h3-learning .h3-teaching-grid {grid-template-columns:minmax(0,1fr);gap:10px}
+  #heartV3Study.h3-learning .h3-stage {height:clamp(335px,51svh,510px)}
+  #heartV3Study.h3-learning .h3-live-panel {padding:13px 14px}
+  #heartV3Study.h3-learning .heart-lesson-top {gap:7px}
+}
+@media(max-width:650px){
+  body.h3-active .wrap {padding:0}
+  #heartV3Study.h3-learning {padding:10px;border-radius:0}
+  #heartV3Study.h3-learning .h3-heading h2 {font-size:1.26em}
+  #heartV3Study.h3-learning .heart-topics {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;gap:4px}
+  #heartV3Study.h3-learning .heart-topics button {grid-column:span 2;padding-inline:4px;text-align:center}
+  #heartV3Study.h3-learning .heart-topics button:nth-child(n+4) {grid-column:span 3}
+  #heartV3Study.h3-learning .heart-scene-tools {width:100%;justify-content:space-between;gap:3px}
+  #heartV3Study.h3-learning .heart-scene-tools button {padding-inline:6px}
+  #heartV3Study.h3-learning .heart-scene-tools label.h3-touch-lock {display:flex;gap:4px;margin:0;font-size:.9em}
+  #heartV3Study.h3-learning .heart-hint {margin:4px 0 10px;font-size:.87em}
+  #heartV3Study.h3-learning .h3-stage {height:clamp(290px,43svh,405px)}
+  #heartV3Study.h3-learning .h3-transport {padding:7px 7px 0;margin-top:5px}
+  #heartV3Study.h3-learning .h3-transport :is(button,select) {padding-inline:8px;font-size:.89em}
+  #heartV3Study.h3-learning .h3-transport button[data-h3-action=play] {min-width:58px}
+  #heartV3Study.h3-learning .h3-transport .h3-toolbar {gap:5px}
+  #heartV3Study.h3-learning .h3-transport .h3-toolbar label {font-size:0}
+  #heartV3Study.h3-learning .h3-transport [data-h3-speed] {font-size:.88rem}
+  #heartV3Study.h3-learning .h3-scrub-label {font-size:.8em;gap:5px}
+  #heartV3Study.h3-learning .h3-live-phase p {font-size:.84em}
+  #heartV3Study.h3-learning .heart-under {gap:3px 10px}
+  #heartV3Study.h3-learning .heart-stage-note {font-size:.81em}
+  #heartV3Study.h3-learning .heart-under :is(summary,button) {font-size:.85em}
+}
+@media(max-width:370px) {
+  #heartV3Study.h3-learning .heart-scene-tools {font-size:.83em}
+  #heartV3Study.h3-learning .h3-transport .h3-toolbar label {margin-left:0}
+  #heartV3Study.h3-learning .h3-live-panel {padding:11px}
+  #heartV3Study.h3-learning .h3-scrub-label {grid-template-columns:auto 1fr}
+  #heartV3Study.h3-learning .h3-scrub-label output {grid-column:1/-1;text-align:right}
+}
+
+/* The interactive section shares the numerical clock with WebGL. */
+#heartV3Study.h3-learning .heart-name h3 {text-transform:none}
+#heartV3Study.h3-learning :is(.h3-fallback,.ha-picture *, .heart-scene-tools>*,
+    .heart-wall,.h3-valve-views)[hidden] {display:none!important}
+#heartV3Study:is(.h3-illustrated,.h3-preparing) .h3-fallback:has(.ha-picture) {
+  inset:0;padding:31px 4px 44px;overflow:hidden;display:grid;grid-template:100% / 100%;
+  place-items:center;background:radial-gradient(ellipse at center,#21405a77,transparent 76%)
+}
+#heartV3Study:is(.h3-illustrated,.h3-preparing) .ha-picture {
+  display:block;width:100%;height:100%;max-height:100%;overflow:visible;touch-action:pan-y pinch-zoom
+}
+#heartV3Study .ha-picture .ha-names text {
+  font:700 21px system-ui,sans-serif;fill:#fff;stroke:#0c1729b3;stroke-width:4px;paint-order:stroke
+}
+#heartV3Study .ha-tag {position:absolute;bottom:11px;left:13px;max-width:calc(100% - 122px);
+  color:#d2f9ff;text-align:left;line-height:1.2;font-size:.97em;font-weight:720;pointer-events:none}
+#heartV3Study .ha-picture [data-heart-part] {cursor:pointer}
+#heartV3Study .ha-picture [data-heart-part]:is(:hover,:focus-visible) {filter:brightness(1.24)}
+#heartV3Study .ha-picture [data-heart-part]:is([aria-pressed=true],.ha-repeat-selected) {
+  filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 4px #86e6ff) brightness(1.12)
+}
+#heartV3Study .ha-picture [aria-pressed=true]>path[data-heart-cavity],
+#heartV3Study .ha-picture [aria-pressed=true]>path[fill="url(#ha-epi)"],
+#heartV3Study .ha-picture [aria-pressed=true]>path[fill="url(#ha-atrium)"] {stroke:white;stroke-width:4px}
+#heartV3Study .ha-picture [data-open][aria-pressed=true] rect {stroke:white;stroke-width:2.5px;rx:13px}
+#heartV3Study .ha-picture [data-open=false] :is(.ha-open,.ha-arrow),
+#heartV3Study .ha-picture [data-open=true] .ha-shut {display:none}
+#heartV3Study .ha-picture .ha-wire {color:#5cf5ac}
+#heartV3Study .ha-picture [data-firing] .ha-wire {color:#ffe370}
+#heartV3Study .ha-picture [data-node-on] .ha-wire circle[fill=currentColor] {fill:#ab73f2;r:11}
+#heartV3Study .ha-picture[data-pathway=labels] .ha-wire path,
+#heartV3Study .ha-picture[data-pathway=pulse] [data-heart-part]:not([data-firing]) .ha-wire path {display:none}
+#heartV3Study.h3-illustrated :is(.h3-blood-choice,.h3-viewbar [data-h3-action=preset],
+  [data-h3-action=fallback],.h3-touch-lock,.h3-label-settings label:has(:is([data-h3-wall-highlight],[data-h3-leader],[data-h3-label-size])),
+  .h3-label-settings .h3-caption) {display:none!important}
+@media(max-width:650px) {
+  #heartV3Study.h3-illustrated .heart-scene-tools {width:auto}
+  #heartV3Study .ha-tag {font-size:.82em;bottom:8px;max-width:calc(100% - 110px)}
+}
+
+#heartV3Study.h3-learning .h3-organ-column :is([data-heart-question],.h3-electrical-state,.heart-compare) {margin-top:8px}
+#heartV3Study.h3-learning .h3-organ-column :is([data-heart-question],.h3-electrical-state,.heart-compare)[hidden] {display:none!important}
+#heartV3Study.h3-learning .h3-organ-column .h3-electrical-state {display:flex;align-items:center;
+  flex-wrap:wrap;gap:7px;background:#162d44;border-radius:9px;padding:8px 10px}
+#heartV3Study.h3-learning .h3-organ-column .h3-electrical-state p {font-size:.95em;flex:1 1 13em;margin:0}
+#heartV3Study.h3-learning .h3-organ-column .h3-electrical-state button {font-size:.88em}
+#heartV3Study.h3-learning .h3-organ-column .h3-electrical-state button[data-h3-action=electrical-next] {
+  background:#d9cdfb;color:#241f3e;border-color:#eee9ff
+}
+#heartV3Study.h3-learning .h3-organ-column [data-heart-question] p {margin:0}
+#heartV3Study.h3-learning .h3-organ-column .heart-compare {grid-template-columns:repeat(4,minmax(0,1fr))}
+#heartV3Study.h3-learning .h3-organ-column .heart-compare button {text-align:center;justify-content:center}
+#heartV3Study.h3-learning .heart-practice:has(>[hidden]:only-child) {display:none}
+#heartV3Study.h3-learning .h3-organ-column .h3-electrical-state small {display:none}
+@media(max-width:690px){
+  #heartV3Study.h3-learning .h3-organ-column .heart-compare {grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  #heartV3Study.h3-learning .h3-organ-column .h3-electrical-state button {flex:1;padding:5px;font-size:.83em}
+  #heartV3Study.h3-learning .h3-organ-column .h3-electrical-state p {flex-basis:100%}
+  #heartV3Study.h3-learning .h3-stage {height:clamp(265px,39svh,376px)}
+  #heartV3Study.h3-learning .h3-transport .h3-toolbar {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #heartV3Study.h3-learning .h3-transport .h3-toolbar button {min-width:0;text-align:center;padding-inline:4px}
+  #heartV3Study.h3-learning .h3-transport .h3-toolbar [data-h3-action=restart] {grid-column:span 2}
+}
+
+#heartV3Study.h3-awaiting-answer :is(.ha-tag,.ha-names,.h3-label-layer,.heart-name,.heart-cycle-cue) {display:none!important}
+#heartV3Study.h3-awaiting-answer .ha-picture [aria-pressed=true] {filter:none}
+#heartV3Study.h3-awaiting-answer .heart-practice {display:none}
+#heartV3Study.h3-awaiting-answer .heart-v3-labels {visibility:hidden}
+
+#heartV3Study .heart-preparing:not([hidden]) {
+  display:flex;align-items:center;justify-content:space-between;gap:6px 14px;
+  flex-wrap:wrap;margin:0 0 9px;color:var(--mint);font-size:.9em
+}
+#heartV3Study.h3-preparing .heart-scene-tools :is(.h3-touch-lock,[data-h3-action=reset-view]) {display:none}
+
+/* The next-stop control and the prediction stay together on a small screen. */
+#heartV3Study.h3-learning .heart-journey {min-width:0}
+#heartV3Study.h3-learning .h3-organ-column>.heart-journey {margin:10px 0}
+#heartV3Study.h3-learning .heart-journey .h3-flow-controls label {display:block;min-width:0;font-size:.94em}
+#heartV3Study.h3-learning [data-flow-count] {display:block;color:#a7cfdf;margin-bottom:5px}
+#heartV3Study.h3-learning .heart-journey .h3-flow-controls select {max-width:100%;min-width:0;margin:0;text-overflow:ellipsis}
+#heartV3Study.h3-learning .heart-journey button {white-space:normal;font-size:.94em;padding:8px 10px;line-height:1.3}
+#heartV3Study.h3-learning .heart-journey [data-h3-action=flow-next]:enabled {color:#0b343d;background:var(--mint);font-weight:760;border-color:var(--mint)}
+#heartV3Study.h3-learning .heart-journey .h3-flow-panel {padding:12px 12px 0;border:1px solid var(--edge);border-radius:12px;margin:0}
+#heartV3Study.h3-learning .heart-journey .h3-flow-description {font-size:1em;line-height:1.45}
+#heartV3Study.h3-learning .heart-journey strong {font-size:1.06em;color:#f4fbff}
+#heartV3Study.h3-learning .heart-journey .h3-flow-description p {margin:6px 0 10px;line-height:1.45}
+#heartV3Study.h3-learning [data-h3-flow-current] {font-variant-numeric:tabular-nums;color:#b0e8e1;font-size:.93em}
+#heartV3Study.h3-learning .heart-journey details.heart-tools {border-top:1px solid var(--edge)}
+#heartV3Study.h3-learning .heart-journey details[open] {padding-bottom:10px}
+#heartV3Study.h3-learning .heart-journey summary {color:var(--mint)}
+#heartV3Study.h3-learning .heart-destinations {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#heartV3Study.h3-learning .heart-destinations button {overflow-wrap:anywhere;text-align:center}
+#heartV3Study.h3-learning [data-flow-predict] [role=status]:not(:empty) {margin-top:9px;line-height:1.45;color:#ffdcaa}
+#heartV3Study.h3-learning [data-flow-predict] [data-correct=true]:not(:empty) {color:var(--mint)}
+#heartV3Study.h3-learning .heart-journey .h3-exchange-inset {max-width:100%;width:265px;margin:0 auto}
+
+/* One live tracing, alongside the heart on a wide display and immediately
+   below the electrical step buttons on a narrow display. */
+#heartV3Study.h3-learning .h3-live-trace [data-h3-electrical-summary] {display:none}
+#heartV3Study.h3-learning [data-signal-paper] {cursor:crosshair;max-height:177px;touch-action:pan-y pinch-zoom}
+#heartV3Study.h3-learning [data-signal-paper]:focus-visible {outline:3px solid #ffdd98;outline-offset:2px;border-radius:6px}
+#heartV3Study.h3-learning .h3-teaching-figure {margin:0}
+#heartV3Study.h3-learning .h3-teaching-figure figcaption {display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;font-weight:700}
+#heartV3Study.h3-learning .h3-teaching-figure figcaption span {margin:0;color:#b4cada;font-size:.86em;font-weight:500}
+#heartV3Study.h3-learning .h3-teaching-figure [data-wave] {font-size:17px;fill:#e3f9be;font-weight:720;cursor:pointer}
+#heartV3Study.h3-learning .h3-teaching-figure svg text:not([data-wave]) {font-size:15px;fill:#b3cbdc}
+#heartV3Study.h3-learning .heart-signal-caption {font-size:.95em;line-height:1.4;color:#dbeaf6;padding:8px 0 6px}
+#heartV3Study.h3-learning .heart-signal-caption strong {color:#e6c8ff;margin-right:.5em}
+#heartV3Study.h3-learning .h3-organ-column>.h3-live-trace {padding:9px 8px 0;margin-top:7px;background:#162d44;border-radius:10px}
+#heartV3Study.h3-learning .h3-organ-column .h3-electrical-state button {text-align:center}
+#heartV3Study.h3-learning .h3-organ-column .h3-electrical-state button[data-h3-action=electrical-next]:hover {background:#f2e9ff}
+#heartV3Study.h3-learning[data-heart-topic=conduction] .h3-transport :is([data-h3-action=previous],[data-h3-action=next],[data-h3-action=restart]) {display:none}
+#heartV3Study.h3-learning[data-heart-topic=conduction] .h3-transport .h3-toolbar {display:flex}
+#heartV3Study.h3-learning[data-heart-topic=conduction] .h3-transport .h3-toolbar label {font-size:.94em;margin-left:auto}
+#heartV3Study.h3-learning[data-heart-topic=conduction] .h3-organ-column [data-h3-action=electrical-next] {flex-grow:1.4}
+@media(max-width:650px){
+  #heartV3Study.h3-learning[data-heart-topic=conduction] .h3-stage {height:clamp(243px,34svh,364px)}
+  #heartV3Study.h3-learning .h3-organ-column .h3-electrical-state {padding:6px;gap:4px}
+  #heartV3Study.h3-learning .h3-organ-column .h3-electrical-state p {text-align:center}
+  #heartV3Study.h3-learning .h3-organ-column .h3-electrical-state button {padding:5px 3px;white-space:normal}
+}
+
+#heartV3Study.h3-learning .h3-heading .h3-toolbar {width:auto;max-width:100%}
+#heartV3Study.h3-learning .h3-heading button[data-h3-action=home] {width:auto;max-width:100%;white-space:normal}
+#heartV3Study.h3-learning .heart-coaching .lab-audio details {border-top:0;margin:0;padding:0}
+@media(max-width:650px) {
+  #heartV3Study.h3-learning .h3-heading .h3-toolbar {flex:0 1 auto}
+  #heartV3Study.h3-learning .h3-heading button[data-h3-action=home] {font-size:.85em;padding-inline:8px}
+}

@@ -8,6 +8,8 @@ const {chromium}=require('playwright'),A=require('node:assert/strict');
   await page.goto(process.env.CARDIO_BASE_URL||'http://127.0.0.1:8765/');if(await page.locator('#respiratorySimulatorLaunch').count())await page.click('#respiratorySimulatorLaunch');await page.waitForSelector('[data-dynamic=true]');
   const host=page.locator('[data-explorer="3d"]');A.equal((await inspect()).explorer.detailLoaded,false);A.ok(!requests.some(u=>u.includes('explorer-detail.js')));
   await page.locator('[data-clock]').evaluate(e=>{e.value='1.23';e.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.locator('.airway-settings > summary').click();
+  await host.locator('.airway-route > summary').click();
   await page.selectOption('[data-breath-select]','left-lower');await page.click('[data-breath-view="oblique"]');await page.click('[data-breath-zoom="-0.6"]');const original=await inspect(),time=(await model()).seconds;
   await host.locator('[data-explorer-source]').selectOption('left-posterior-basal-segment');await page.waitForTimeout(450);
   let s=await inspect();A.equal(s.explorer.side,'left');A.equal(s.explorer.lobe,'left-lower');A.equal(s.selected,'VH_F_left_posterior_basal_bronchus');A.notDeepEqual(s.camera.target,original.camera.target);A.ok(s.camera.distance<original.camera.distance);
@@ -26,6 +28,7 @@ const {chromium}=require('playwright'),A=require('node:assert/strict');
   A.equal(await page.locator('.sim-breath-canvas canvas').evaluate(e=>e.style.touchAction),'pan-y');
   await host.locator('[data-explorer-source]').selectOption('left-lateral-basal-segment');for(let i=0;i<6;i++)await page.click('[data-explorer-quick-next]');await page.waitForTimeout(300);await page.click('[data-unload-anatomy]');
   const fallback=page.locator('[data-explorer="text"]');await fallback.waitFor({state:'visible'});A.equal(await page.locator('canvas').count(),0);A.equal(await fallback.getAttribute('data-explorer-stage'),'sacs');A.equal(await fallback.getAttribute('data-explorer-lobe'),'left-lower');A.equal((await model()).seconds,time);
+  await fallback.locator('.airway-route > summary').click();
   await fallback.locator('[data-explorer-next]').click();A.equal(await fallback.getAttribute('data-explorer-stage'),'alveoli');A.match(await fallback.locator('[data-explorer-diagram]').textContent(),/Terminal bronchioles.*Alveolar–capillary membrane/);
   A.deepEqual(errors,[]);console.log('PASS explorer browser: lazy geometry, actual named source selection, all distal levels, retained source location/side/lobe, no clock reset, one renderer, exact pre-journey camera/selection restore, prediction feedback, 44px controls, 200% narrow layouts, touch scrolling, source-preserving text fallback.');
  }finally{await browser.close();}
