@@ -38,12 +38,12 @@ window.EcgHeart3D = (() => {
   controls.querySelector('[data-render-detail]').addEventListener('change',e=>{renderer.setPixelRatio(Math.min(devicePixelRatio||1,+e.target.value));resize();});
   controls.querySelector('[data-path-width]').addEventListener('input',e=>{const k=+e.target.value/4;paths.forEach(p=>{if(p.curve){p.object.geometry.dispose();p.object.geometry=new T.TubeGeometry(p.curve,24,p.radius*k,5,false);}});flows.forEach(f=>{f.tube.geometry.dispose();f.halo.geometry.dispose();f.tube.geometry=new T.TubeGeometry(f.curve,36,.018*k,6,false);f.halo.geometry=new T.TubeGeometry(f.curve,36,.032*k,6,false);});draw();});
   controls.querySelector('[data-large]').addEventListener('change',e=>{const scale=Number(host.closest('[data-text-scale]')?.dataset.textScale||1);host.style.setProperty('--anatomy-font',(e.target.checked?18:15)*scale+'px');draw();});
-  controls.querySelector('[data-view]').addEventListener('change',e=>{yaw=+e.target.value;pitch=0;draw();});
+  controls.querySelector('[data-view]').addEventListener('change',e=>{yaw=+e.target.value;pitch=0;draw(0,true);});
   controls.querySelector('[data-context]').addEventListener('change',e=>{contextOpacity=+e.target.value;applySelection();});
   controls.querySelectorAll('[data-select-action]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.selectAction;if(a==='restore'){hiddenStructures.clear();isolation=false;contextOpacity=1;}else if(selected){if(a==='hide')hiddenStructures.add(selected);if(a==='isolate')isolation=true;if(a==='focus'){const target=meshes.find(m=>matches(m,selected));if(target)focusTarget.copy(new T.Box3().setFromObject(target).getCenter(V()));distance=3.3;}}applySelection();}));
   function selectStructure(id){if(!id)isolation=false;selectedTargets=id?[id]:[];selected=id;host.dataset.selectedStructures=selectedTargets.join(",");controls.querySelector('[data-select-structure]').value=id;controls.querySelector('[data-selection-status]').textContent=(structureNames[id]||'No structure selected')+' — Reference mesh. Internal targets may require cutaway; their callouts are marked as projected landmarks, not visible surface points.';initial.onSelect?.(id);applySelection();}
   function selectStructures(ids){const valid=ids.filter(id=>structureParts[id]);selectStructure(valid[0]||"");selectedTargets=valid;valid.forEach(id=>hiddenStructures.delete(id));isolation=false;host.dataset.selectedStructures=valid.join(",");applySelection();}
-  function applySelection(){meshes.forEach(m=>{const chosen=selectedTargets.some(id=>matches(m,id));m.visible=![...hiddenStructures].some(id=>matches(m,id))&&(!isolation||chosen);m.material.transparent=!!selected&&!chosen&&contextOpacity<1;m.material.opacity=selected&&!chosen?contextOpacity:1;m.material.emissive.set(chosen?0xffd166:0);m.material.emissiveIntensity=chosen?.8:.25;});labelItems.forEach(i=>{i.el.dataset.selected=String(i.id===selected);i.line.dataset.selected=String(i.id===selected);});draw();}
+  function applySelection(refreshLabels=true){meshes.forEach(m=>{const chosen=selectedTargets.some(id=>matches(m,id));m.visible=![...hiddenStructures].some(id=>matches(m,id))&&(!isolation||chosen);m.material.transparent=!!selected&&!chosen&&contextOpacity<1;m.material.opacity=selected&&!chosen?contextOpacity:1;m.material.emissive.set(chosen?0xffd166:0);m.material.emissiveIntensity=chosen?.8:.25;});labelItems.forEach(i=>{i.el.dataset.selected=String(i.id===selected);i.line.dataset.selected=String(i.id===selected);});draw(0,refreshLabels);}
   const model=new T.Group();scene.add(model);
   scene.add(new T.HemisphereLight(0xffffff,0x53647a,2.5));
   const key=new T.DirectionalLight(0xffffff,3);key.position.set(-3,5,6);scene.add(key);
@@ -104,11 +104,15 @@ window.EcgHeart3D = (() => {
     });
    });
   }
-  function draw(time=0){
-   wallRims?.update(cutaway?[...bounds,clipping]:bounds,wallHighlight);
-   if(disposed||!ready||document.hidden||!visible)return;
+  function draw(time=0,refreshLabels=false){
+   if(disposed||!ready||document.hidden||(!visible&&!refreshLabels))return;
+   if(!visible&&(!viewport.clientWidth||!viewport.clientHeight))return;
    cancelAnimationFrame(raf);
    camera.position.set(Math.sin(yaw)*Math.cos(pitch)*distance,Math.sin(pitch)*distance,Math.cos(yaw)*Math.cos(pitch)*distance);camera.position.add(focusTarget);camera.lookAt(focusTarget);
+   // On small screens the controls can scroll the heart out of view. Refresh
+   // callouts on an explicit selection without starting an offscreen GPU draw.
+   if(!visible){camera.updateMatrixWorld(true);renderLabels();return;}
+   wallRims?.update(cutaway?[...bounds,clipping]:bounds,wallHighlight);
    const moving=false; // Directional reference overlays render only on state changes.
    const pulse=moving?.5+.5*Math.sin(time*.006):1;
    const atrial=currentMechanical().id==="atrial",vent=currentMechanical().id==="ejection";
@@ -126,7 +130,7 @@ window.EcgHeart3D = (() => {
   }
   function currentMechanical(){return mechanical||CardioSimCore.heartPhases[CardioSimCore.legacyPhase[stage]];}
   function flowPhase(){return currentMechanical().flow;}
-  function sync(next){
+  function sync(next,refreshLabels=false){
    stage=next.stage;playing=next.playing;mechanical=next.mechanical||null;host.dataset.stage=stage;host.dataset.flowPhase=flowPhase();
    const atrial=stage==="p",vent=stage==="qrs"||stage==="st",repol=stage==="t";
    meshes.forEach(m=>{const n=m.name;const active=/atrium/.test(n)?atrial:/ventricle|septum/.test(n)?vent:false;m.material.emissive.set(active?0x773219:repol&&/ventricle/.test(n)?0x423073:0);m.material.emissiveIntensity=active?.8:.4;});
@@ -147,7 +151,7 @@ window.EcgHeart3D = (() => {
    flowState.textContent='MECHANICAL PHASE • '+phase.name+' — '+phase.text+' Ventricular volume '+phase.volume+'.';
    valveState.textContent='VALVES • Tricuspid and mitral '+phase.av+' • Aortic and pulmonary '+phase.sl;
    direction.textContent='Patient L/R follow anatomy, not fixed screen sides. View: '+controls.querySelector('[data-view]').selectedOptions[0].textContent+'. '+phase.text;
-   if(selected)applySelection();else draw();
+   if(selected)applySelection(refreshLabels);else draw(0,refreshLabels);
   }
   function label(text,point,kind="structure",id=""){
    const el=document.createElement("button");el.type="button";el.addEventListener("click",()=>selectStructure(id));el.className="ecg-3d-label";el.textContent=text;el.dataset.kind=kind;el.dataset.structure=id;const line=document.createElement("i");line.className="ecg-3d-leader";labelLayer.append(line,el);el.title="Projected anatomical landmark; may be internal or behind tissue";el.setAttribute("aria-label",(structureNames[id]||text)+", projected landmark");const item={el,line,point,kind,id,baseText:text};labelItems.push(item);return item;
@@ -190,7 +194,7 @@ window.EcgHeart3D = (() => {
    draw();
   }));
   host.querySelectorAll("[data-option]").forEach(el=>el.addEventListener("change",()=>{
-   if(el.dataset.option==="wall-highlight")wallHighlight=el.checked;if(el.dataset.option==="conduction")conduction=el.checked;if(el.dataset.option==="blood")blood=el.checked;if(el.dataset.option==="labels")labels=el.checked;if(el.dataset.option==="valves")showValves=el.checked;if(el.dataset.option==="label-mode")labelMode=el.value;host.dataset.labelMode=labelMode;sync({stage,playing,mechanical});
+   if(el.dataset.option==="wall-highlight")wallHighlight=el.checked;if(el.dataset.option==="conduction")conduction=el.checked;if(el.dataset.option==="blood")blood=el.checked;if(el.dataset.option==="labels")labels=el.checked;if(el.dataset.option==="valves")showValves=el.checked;if(el.dataset.option==="label-mode")labelMode=el.value;host.dataset.labelMode=labelMode;sync({stage,playing,mechanical},true);
   }));
   try {
    const [heart,vessels]=await Promise.all([load(window.EcgHeartModelData.heart),load(window.EcgHeartModelData.vessels)]);

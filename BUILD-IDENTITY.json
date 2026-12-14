@@ -4,7 +4,7 @@
   "sourceCandidate": "interactive lesson revision based on 7d75ff778c1375661387b53a9ab20527135fbe44",
   "publicationParent": "7d75ff778c1375661387b53a9ab20527135fbe44",
   "runtimeSnapshotAlgorithm": "sha256 of UTF-8 concatenation of sorted path + NUL + decimal bytes + NUL + lowercase sha256 + LF",
-  "runtimeSnapshotSHA256": "62c5e86e8bda5a48504ed43c96d8eb08b97377c5f1879fb0bf79d58478ee52c8",
+  "runtimeSnapshotSHA256": "8496c24dcd637a5a8d85f43c0da1ecc6cfdc7e2603991391e1bade7cfcbdcd73",
   "sourceLessons": 84,
   "sourceImages": 911,
   "recordings": 120,
@@ -111,8 +111,8 @@
       "sha256": "2c30cf2461ce14213221be9ad742e97981be70cad6c49e3cc26bc853b82258a5"
     },
     "ecg-study/heart-3d.js": {
-      "bytes": 33631,
-      "sha256": "17c175cc340bbe2b5f6b33cab2204b304c61fb5965b50b2efec72f23fa9c9b1c"
+      "bytes": 34062,
+      "sha256": "aeb9b2dd6d01d788b0d2a41f53caf2018f1f17f57a8434a678ad8f681733e351"
     },
     "ecg-study/module.css": {
       "bytes": 17351,
@@ -5855,12 +5855,12 @@
       "sha256": "5835ce950d0bf50a744493b44c8efef526c65a85708b7b306bd3c850ee5b8322"
     },
     "heart-study-v3/learning.css": {
-      "bytes": 24222,
-      "sha256": "37e452f964b46a18bb541706e8d0bf5647137167bd4be15ce925e206fb632005"
+      "bytes": 24159,
+      "sha256": "b5e28b3aab7b2458f3607f9328cb1877609ba9c91b5337e427512fe8ec3ee4d7"
     },
     "heart-study-v3/learning.js": {
-      "bytes": 26736,
-      "sha256": "e494677dffb9fae603f5ad1fdee864a53865066f777a5c1284179750949e4710"
+      "bytes": 27499,
+      "sha256": "45285c049b69301b1404943a95cf7db43a1c1526e3a030ba1a58765d4846733e"
     },
     "respiratory-study/diagram.js": {
       "bytes": 35976,

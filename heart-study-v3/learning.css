@@ -262,7 +262,7 @@ body.h3-active .wrap {max-width:1370px;padding:10px clamp(10px,1.6vw,20px) 28px}
 #heartV3Study.h3-learning .h3-organ-column>.h3-live-trace {padding:9px 8px 0;margin-top:7px;background:#162d44;border-radius:10px}
 #heartV3Study.h3-learning .h3-organ-column .h3-electrical-state button {text-align:center}
 #heartV3Study.h3-learning .h3-organ-column .h3-electrical-state button[data-h3-action=electrical-next]:hover {background:#f2e9ff}
-#heartV3Study.h3-learning[data-heart-topic=conduction] .h3-transport :is([data-h3-action=previous],[data-h3-action=next],[data-h3-action=restart]) {display:none}
+#heartV3Study.h3-learning .heart-beat-steps {display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 #heartV3Study.h3-learning[data-heart-topic=conduction] .h3-transport .h3-toolbar {display:flex}
 #heartV3Study.h3-learning[data-heart-topic=conduction] .h3-transport .h3-toolbar label {font-size:.94em;margin-left:auto}
 #heartV3Study.h3-learning[data-heart-topic=conduction] .h3-organ-column [data-h3-action=electrical-next] {flex-grow:1.4}

@@ -177,8 +177,11 @@
     bar.querySelector('[data-h3-speed]').setAttribute('aria-label','Playback speed');
     bar.querySelector('[data-h3-speed]').closest('label').firstChild.textContent='Speed ';
     bar.querySelector('[data-h3-speed] option').textContent='0.05×';
-    bar.querySelector('[data-h3-action="previous"]').textContent='← Back';
-    bar.querySelector('[data-h3-action="next"]').textContent='Next phase →';
+    const playButton=bar.querySelector('[data-h3-action="play"]');
+    const beatSteps=['previous','next','restart'].map(action=>bar.querySelector('[data-h3-action="'+action+'"]'));
+    const stepGroup=create('div','heart-beat-steps');
+    beatSteps[0].textContent='← Back';
+    beatSteps[1].textContent='Next phase →';
     const sceneNote=create('p','heart-stage-note');
     const topicHint=create('p','heart-hint');
     const top=create('div','heart-lesson-top');
@@ -320,6 +323,19 @@
           phases.open=false;
           phaseSummary.textContent='Jump to a phase';
           sceneNote.before(bar,clock);
+        }
+        // Keep the signal lesson's stepper distinct from the mechanical beat.
+        // The existing phase buttons retain their event handlers and shortcuts.
+        if(key==='conduction'){
+          phases.open=false;
+          phaseSummary.textContent='Beat controls & phases';
+          stepGroup.append(...beatSteps);
+          phaseSummary.after(stepGroup);
+        }else if(stepGroup.parentNode===phases){
+          playButton.after(...beatSteps);
+          stepGroup.remove();
+          phases.open=false;
+          if(key!=='flow')phaseSummary.textContent='Jump to a phase';
         }
         root.dataset.heartTopic=key;
         if(key==='detail')ekgButton.before(trace);
