@@ -76,6 +76,10 @@
       let related=s.system==='respiratory'?map.lungs({...s,selected},stage):map.heart(s,null);
       if(s.tab==='guided'){
         const title=doc.querySelector('#cardiorespiratoryStudy .sim-card h3')?.textContent||'';
+        if(s.system==='respiratory'){
+          return {page:'sim-respiratory',key:'lesson:'+title,lessonTitle:title,
+            label:'Respiratory lesson · '+title,ids:map.respiratoryLessons[title]||[]};
+        }
         if(/conduction|electr/i.test(title))related=map.guide.conduction;
         else if(/pressure|pump|cycle/i.test(title))related=map.guide.pressure;
         else if(/blood|flow|circul/i.test(title))related=map.guide.circulation;
@@ -112,11 +116,12 @@
     const unrelated=current&&!ids.includes(current.id);
     el('continuing').hidden=!unrelated;
     text(el('continuing'),unrelated?'Current recording: '+current.title+'. Related choices now follow this section. Choose another explanation when you want to change audio.':'');
-    text(el('status'),!current?'Choose a study-path topic or simulator section for related audio.':error?'Audio unavailable. The page controls still work.':loading?'Loading explanation…':pending?'Starting explanation…':playing?'Playing · '+current.title:audio.ended?'Explanation finished. Nothing plays automatically.':'Ready · '+current.title+' · paused');
-    const state=error?'Unavailable':loading?'Loading':pending?'Starting':playing?'Playing':audio.ended?'Finished':'Paused';
+    const missing=context?.lessonTitle&&!current;
+    text(el('status'),missing?'No matching recording for this lesson. Read the lesson text above.':!current?'Choose a study-path topic or simulator section for related audio.':error?'Audio unavailable. The page controls still work.':loading?'Loading explanation…':pending?'Starting explanation…':playing?'Playing · '+current.title:audio.ended?'Explanation finished. Nothing plays automatically.':'Ready · '+current.title+' · paused');
+    const state=missing?'Text only':error?'Unavailable':loading?'Loading':pending?'Starting':playing?'Playing':audio.ended?'Finished':'Paused';
     text(inlineSummary, (playing?'Playing · ':'Audio · ')+(current?.title||'Related explanations'));
     inlineSummary.title='Choose a recording or read the transcript';
-    text(floating('title'),current?.title||'Audio explanation');text(floating('state'),state+(current?' · '+current.id:''));
+    text(floating('title'),missing?'No matching recording':current?.title||'Audio explanation');text(floating('state'),state+(current?' · '+current.id:''));
     floating('icon').textContent='';floating('icon').dataset.symbol=playing?'pause':error?'reload':'play';
     floatPlay.disabled=play.disabled;floatPlay.setAttribute('aria-label',play.textContent+(current?' · '+current.id+' · '+current.title:''));
     floatPlay.setAttribute('aria-pressed',String(playing));floatPlay.title=floatPlay.getAttribute('aria-label');
@@ -155,7 +160,7 @@
       text(el('transcript'),current.transcript||current.narrationText||'Transcript unavailable.');
       text(el('source'),sourceText(current));
       const note=host.ContextualAudioCompatibility?.[current.id];el('warning').hidden=!note;text(el('warning'),note||'');
-    }else{audio.removeAttribute('src');text(el('transcript'),'Choose a study-path topic or simulator section to read the related transcript.');text(el('source'),'');el('warning').hidden=true;}
+    }else{audio.removeAttribute('src');text(el('transcript'),context?.lessonTitle?'No recording or transcript for this lesson.':'Choose a study-path topic or simulator section to read the related transcript.');text(el('source'),'');el('warning').hidden=true;}
     options();render();
   }
   function refresh(){
@@ -177,7 +182,7 @@
     // choice or a recording in progress, but advance an untouched default.
     const followLevel=next?.page==='sim-respiratory'&&!manualRecording&&
       !audio.currentTime&&ids[0]&&current?.id!==ids[0];
-    if(changedPage){manualPhase=null;load(ids[0]);}
+    if(changedPage||next?.lessonTitle){manualPhase=null;load(ids[0]);}
     else if(audio.paused&&!pending&&(!current||!ids.includes(current.id)||followLevel))load(ids[0]);
     else{options();render();}
   }

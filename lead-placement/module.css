@@ -118,3 +118,4 @@
 .lead-3d-anatomy-label[data-lesson-label="ics2"]{min-height:calc(2.4em + 10px)}
 /* Keep intrinsic widths stable and wrap full text within the constrained box. */
 .lead-3d-anatomy-label{width:max-content;overflow-wrap:anywhere}
+.lead-study #leadCardsPanel .lead-help{color:var(--lead-muted)}

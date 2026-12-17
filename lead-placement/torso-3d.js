@@ -147,7 +147,13 @@ window.LeadTorso3D = (() => {
       }
       for(const [side,items]of Object.entries(columns)){
         if(!items.length)continue;items.sort((a,b)=>a.y-b.y);const gap=Math.max(4,parseFloat(getComputedStyle(items[0].item.label).fontSize)*.5),width=Math.max(...items.map(item=>item.width)),edge=side==="left"?clamp(Math.min(rect.width/2-8,...items.map(item=>item.x-12)),width+4,rect.width/2-4):clamp(Math.max(rect.width/2+8,...items.map(item=>item.x+12)),rect.width/2+4,rect.width-width-4);
-        let bottom=40;for(const item of items){item.top=Math.max(bottom,item.y-item.height/2);bottom=item.top+item.height+gap;}
+        let bottom=40;
+        for(const item of items){
+          // The V4–V6 badge belongs above the row of dots, not on top of V4.
+          const offset=item.item.id==="same-height"?item.height+30:item.height/2;
+          item.top=Math.max(bottom,item.y-offset);
+          bottom=item.top+item.height+gap;
+        }
         let limit=rect.height-8;for(let i=items.length-1;i>=0;i--){items[i].top=Math.min(items[i].top,limit-items[i].height);limit=items[i].top-gap;}
         if(items[0].top<40){let next=40;for(const item of items){item.top=next;next+=item.height+gap;}}
         for(const {item,width,height,x,y,top}of items){

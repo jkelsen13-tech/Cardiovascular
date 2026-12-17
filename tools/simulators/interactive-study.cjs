@@ -136,7 +136,9 @@ const timeout=Number(process.env.STUDY_TIMEOUT||45000);
      console.log(width+'px width passed.');
    }
    console.log('Airway navigation, picking and magnifications passed.');
+   await click('[data-study-tool=more]');
    await click('[data-unload-anatomy]');
+   await click('[data-study-tool=practice]');
    assert.equal(await locate('canvas').count(),0);
    assert.ok(await locate('[data-explorer="text"]').isVisible());
    await click('#cardiorespiratoryStudy [data-home]');

@@ -118,6 +118,7 @@ const { chromium } = require("playwright"),
     );
     // These shortcuts and visual cues belong to the illustrated model.
     await page.locator("[data-unload-anatomy]").click();
+    await page.locator("#cardiorespiratoryStudy [data-study-tool=anatomy]").click();
     await page.locator('[data-resp-view="exchange"]').click();
     assert.match(
       await page.locator("[data-resp-diagram]").textContent(),
@@ -129,7 +130,7 @@ const { chromium } = require("playwright"),
       await page.locator("[data-resp-diagram]").textContent(),
       /O₂ ↓ toward blood/,
     );
-    await page.locator(".airway-supplement:has([data-ventilation-form]) > summary").click();
+    await page.locator("#cardiorespiratoryStudy [data-study-tool=practice]").click();
     await page.locator("[data-ventilation-form] button").click();
     assert.match(
       await page.locator("[data-ventilation-result]").textContent(),

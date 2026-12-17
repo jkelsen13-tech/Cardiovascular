@@ -4,16 +4,24 @@ const {chromium}=require('playwright'),A=require('node:assert/strict');
  try{
   await p.goto(process.env.CARDIO_BASE_URL||'http://127.0.0.1:8765/');await p.evaluate(()=>{localStorage.setItem('older-study-key','preserved');});
   await p.click('#asptMockLaunch');await p.click('[data-mock-start]');const first=await order();
-  await p.click('[data-mock-hint]');A.deepEqual(await order(),first);await p.locator('[data-mock-answer]').first().click();A.deepEqual(await order(),first);
+  A.equal(await p.locator('[data-mock-concept]').count(),0);
+  A.doesNotMatch(await p.locator('#asptMock').innerText(),/course is passed|documentation is on file|not rescheduled/i);
+  await p.click('[data-mock-hint]');A.equal(await p.locator('[data-mock-concept]').count(),1);A.deepEqual(await order(),first);await p.locator('[data-mock-answer]').first().click();A.deepEqual(await order(),first);
   await p.click('[data-mock-text]');A.deepEqual(await order(),first);await p.click('[data-mock-next]');await p.click('[data-mock-previous]');A.deepEqual(await order(),first);
   const state=await p.evaluate(()=>AsptMock.getState());await p.reload();await p.click('#asptMockLaunch');A.deepEqual(await p.evaluate(()=>AsptMock.getState()),state);A.deepEqual(await order(),first);
   // Interact with all 100 questions. Answer alternating items correctly/wrong, using original indexes.
   for(let i=0;i<100;i++){
    await p.selectOption('[data-mock-jump]',String(i));const q=await p.evaluate(()=>{const s=AsptMock.getState().session;return AsptMockBank.find(q=>q.id===s.order[s.position]);});
+   A.equal(await p.locator('[data-mock-concept]').count(),i===0?1:0);
    await p.click(`[data-mock-answer="${i%2?(q.answer+1)%q.options.length:q.answer}"]`);
   }
   A.equal(await p.locator('[data-mock-explanation]').count(),0);
-  await p.click('[data-mock-submit]');A.match(await p.locator('[data-mock-score]').textContent(),/50 \/ 100 correct.*49 independently correct.*1 guided/);
+  await p.click('[data-mock-submit]');A.equal(await p.locator('[data-mock-concept]').count(),1);A.match(await p.locator('[data-mock-score]').textContent(),/50 \/ 100 correct.*49 independently correct.*1 guided/);
+  for(const index of [0,99]){
+   await p.click('[data-mock-review="'+index+'"]');
+   A.equal(await p.locator('[data-mock-jump]').inputValue(),String(index));
+   A.ok(await p.locator('[data-mock-explanation]').evaluate(e=>document.activeElement===e&&e.getBoundingClientRect().top>=0&&e.getBoundingClientRect().bottom<=innerHeight));
+  }
   const final=await p.evaluate(()=>AsptMock.getState());await p.reload();await p.click('#asptMockLaunch');A.deepEqual(await p.evaluate(()=>AsptMock.getState()),final);A.equal((await p.evaluate(()=>AsptMock.getState())).history.length,1);
   await p.locator('summary').filter({hasText:'Progress export'}).click();await p.click('[data-mock-export]');const raw=await p.locator('[data-mock-json]').inputValue();
   const bad=JSON.parse(raw);bad.session.permutations[bad.session.order[0]]=[0,0,1,2];await p.locator('[data-mock-json]').fill(JSON.stringify(bad));await p.click('[data-mock-import]');A.match(await p.locator('[data-mock-import-result]').textContent(),/rejected/);A.deepEqual(await p.evaluate(()=>AsptMock.getState()),final);

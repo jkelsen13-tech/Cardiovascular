@@ -11,6 +11,26 @@
     if (label) el.textContent = label;
     return el;
   };
+  // Manual, never timed. Switch visibility without recreating the simulation
+  // or its controls: form values, selections and playback stay in place.
+  window.createStudyTools = function (host, label, entries) {
+    const group = node('div','study-tools');
+    group.setAttribute('role','group');
+    group.setAttribute('aria-label',label);
+    function select(key) {
+      host.dataset.studyPanel=key;
+      for(const b of group.children)b.setAttribute('aria-pressed',String(key===b.dataset.studyTool));
+    }
+    for(const [key,title] of entries){
+      const button=node('button','',title);
+      button.type='button';button.dataset.studyTool=key;
+      button.onclick=()=>select(key);
+      group.append(button);
+    }
+    host.prepend(group);
+    select(entries[0][0]);
+    return select;
+  };
   const arrow = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   // Small, decorative line illustrations. The anatomical models load on demand.
   const art = {

@@ -12,7 +12,7 @@
       ['lv','Which chamber pumps blood into the aorta?', 'Look for a thick-walled lower chamber on the patient’s left.']
     ],
     valves: [
-      ['mitral','Which valve sits between the left atrium and the left ventricle?', 'It is the two-leaflet atrioventricular valve.'],
+      ['mitral','Which valve sits between the left atrium and the left ventricle?', 'Look for the two-leaflet atrioventricular valve.'],
       ['aortic','Which valve does blood cross on its way out to the body?', 'Find the semilunar valve at the root of the aorta.'],
       ['tricuspid','Which valve keeps blood from returning to the right atrium during contraction?', 'Look between the two right chambers.'],
       ['pulmonary','Which valve leads from the right ventricle toward the lungs?', 'Look for the semilunar valve at the start of the pulmonary trunk.']
@@ -202,7 +202,7 @@
       '<button type="button" data-heart-stop>Finish</button></div>');
     const prompt=practice.querySelector('[data-heart-question]'),begin=practice.querySelector('[data-heart-practice]'),
           feedback=prompt.querySelector('[role=status]'),next=prompt.querySelector('[data-heart-next]');
-    const more=create('details','heart-tools heart-readings','<summary>Measurements &amp; tracings</summary>');
+    const more=create('section','heart-readings','<h3>Measurements &amp; tracings</h3>');
     const valvesPanel=q('.h3-live-valves'),legend=q('[data-h3-chamber-legend]'), trace=q('.h3-live-trace');
     const valveViews=q('.h3-valve-views'), electrical=q('[data-h3-electrical-key]');
     // Keep the stepping control in sight with the activation it changes.
@@ -214,7 +214,7 @@
     const detailSlot=create('div','heart-plot-slot');
     const anatomy=q('[data-h3-inspector]');
     const source=q('.h3-course-notes');
-    if(source)anatomy.after(source);
+
     const notes=create('details','heart-tools heart-explanation','<summary>What the colors and motion mean</summary>');
     notes.append(q('[data-h3-representation-status]'),q('[data-h3-blood-qualification]'),q('[data-h3-conduction-qualification]'));
     const inspector=q('[data-h3-action="inspector"]');
@@ -247,8 +247,24 @@
     journey.append(q('.h3-flow-toolbar'),q('.h3-flow-panel'));
     journey.hidden=true;
     live.prepend(practice,name,inspect,legend,journey,electrical,compare,valvesPanel,
-      cue,valveViews,supported,trace,ekgButton,electricalLesson,coaching,more,notes);
+      cue,valveViews,supported,trace,ekgButton,electricalLesson,coaching);
     stage.after(prompt,signalStep,compare);
+
+    // The active tool is beside the heart on a wide screen and immediately
+    // under the beat controls on a phone. Keep a single set of bound controls.
+    const dock=create('div','heart-dock');
+    const settings=create('div','heart-options');
+    live.before(dock);
+    settings.append(...[tools,notes,source,q('.h3-progress'),q('.h3-sources')].filter(Boolean));
+    dock.append(live,more,q('.h3-practice'),settings);
+    const selectTool=window.createStudyTools(dock,'Heart tools',[
+      ['inspect','Inspect'],['readings','Readings'],['practice','Practice'],['more','More']
+    ]);
+    const readingsButton=q('[data-study-tool=readings]');
+    readingsButton.setAttribute('aria-label','Readings: measurements and tracings');
+    // Keep the frequently used selection controls next to the phase row.
+    name.before(valvesPanel);
+    cue.before(valveViews,supported);
     const narrow=matchMedia('(max-width:920px)');
     function placeTrace(){
       const below=narrow.matches||root.classList.contains('h3-text-large');
@@ -294,7 +310,7 @@
       root.classList.remove('h3-awaiting-answer');
       challenge.done=id===expected;
       feedback.dataset.correct=String(challenge.done);
-      feedback.textContent=challenge.done?'Yes. '+api.names[id]+'. '+purpose[id]:'You chose '+api.names[id]+'. '+hint;
+      feedback.textContent=challenge.done?'Yes. '+api.names[id]+'. '+purpose[id]:'You chose '+api.names[id]+'. Try again. Hint for the '+(topic==='valves'?'valve':'chamber')+' to find: '+hint;
       next.hidden=!challenge.done;
       next.textContent=challenge.index===tasks[topic].length-1?'Finish practice':'Next question →';
       prompt.querySelector('[data-heart-stop]').hidden=challenge.done&&challenge.index===tasks[topic].length-1;
@@ -340,7 +356,7 @@
         root.dataset.heartTopic=key;
         if(key==='detail')ekgButton.before(trace);
         else if(key!=='conduction')detailSlot.append(trace);
-        more.open=false;
+        selectTool('inspect');
       }
       for(const b of nav)b.setAttribute('aria-pressed',String(b.dataset.heartTopic===key));
       const electricalMode=key==='conduction',internal=key==='chambers',valve=key==='valves',detail=key==='detail';
@@ -378,7 +394,7 @@
       begin.textContent=valve?'Practice finding valves':'Practice finding chambers';
       ekgButton.hidden=!electricalMode;
       electricalLesson.hidden=!electricalMode||!['sa','avnode','his','purkinje'].includes(state.selected);
-      more.hidden=detail;
+      readingsButton.hidden=detail;
       coaching.hidden=detail;
       const id=key==='whole'?'exterior':key;
       if(id!==renderedLesson){

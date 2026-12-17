@@ -384,7 +384,7 @@
 .ecg-3d-leader[data-selected="true"]{height:var(--selected-leader-width,3.5px);background:#ffe66b;}
 .ecg-3d-label[data-selected="true"]{outline:3px solid #ffe66b;z-index:3;}
 .ecg-3d-selection{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}
-.ecg-3d-selection label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.ecg-study .ecg-3d-selection label{color:var(--es-inst-ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
 .ecg-3d-selection button,.ecg-3d-selection select,.ecg-3d-selection input{min-height:44px;max-width:100%;}
 .ecg-3d-selection p{flex-basis:100%;font-size:15px;}
 .ecg-3d-cycle-readout{font-size:15px;}

@@ -155,3 +155,22 @@ body.study-lab.contextual-audio-present::after {display:none}
 .lab-audio>button[hidden] {display:none!important}
 .lab-audio>button[data-audio-action=stop]::before {border:0;background:currentColor;width:10px;height:10px}
 .lab-audio button:focus-visible,.lab-audio summary:focus-visible {outline:3px solid #f4bd68;outline-offset:2px}
+
+/* A pressed button controls which set of simulator tools is in view. */
+:is(#heartV3Study,#cardiorespiratoryStudy) .study-tools {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;
+  gap:4px;padding:4px;border-radius:11px;background:#0a1929;border:1px solid #314e66;
+}
+:is(#heartV3Study,#cardiorespiratoryStudy) .study-tools button[data-study-tool] {
+  min-width:0;min-height:44px;padding:5px 2px;margin:0;line-height:1.22;
+  font-size:.83em;overflow-wrap:anywhere;white-space:normal;justify-content:center;text-align:center;
+}
+:is(#heartV3Study.h3-learning,#cardiorespiratoryStudy[data-system=respiratory]) .study-tools button[data-study-tool][aria-pressed=true] {
+  color:#0b343d;background:#a1eddb;border-color:#a1eddb;font-weight:700;
+}
+:is(#heartV3Study.h3-text-large,#cardiorespiratoryStudy[data-text-scale="2"]) .study-tools {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+@media(max-width:365px){
+  :is(#heartV3Study,#cardiorespiratoryStudy) .study-tools {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
