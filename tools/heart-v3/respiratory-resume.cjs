@@ -5,7 +5,11 @@ const inspect=()=>p.evaluate(()=>({scene:CardiorespiratoryStudy.inspectBreathing
 await p.selectOption('[data-speed]','0.5');A.equal((await inspect()).state.speed,0.5);
 await p.selectOption('[data-breath-select]','left-lower');await p.locator('.sim-breath-viewport canvas').focus();await p.keyboard.press('ArrowRight');await p.keyboard.press('ArrowUp');await p.click('[data-breath-zoom="-0.6"]');const original=(await inspect()).scene;
 const route=p.locator('[data-explorer="3d"] .airway-route');
-const openRoute=async()=>{if(!await route.evaluate(el=>el.open))await route.locator('summary').first().click();};
+const openRoute=async()=>{
+  const predict=p.locator('#cardiorespiratoryStudy [data-study-tool=practice]');
+  if(await predict.getAttribute('aria-pressed')!=='true')await predict.click();
+  if(!await route.evaluate(el=>el.open))await route.locator('summary').first().click();
+};
 await openRoute();
 await p.locator('[data-explorer="3d"] [data-explorer-source]').selectOption('left-posterior-basal-segment');await p.locator('[data-explorer="3d"] [data-explorer-step="10"]').click();await p.waitForFunction(()=>CardiorespiratoryStudy.inspectBreathing().mode==='detail');await p.waitForTimeout(400);await p.locator('.sim-breath-viewport canvas').focus();await p.keyboard.press('ArrowLeft');await p.click('[data-breath-zoom="-0.6"]');await p.locator('[data-clock]').evaluate(e=>{e.value=1.23;e.dispatchEvent(new Event('input',{bubbles:true}));});const before=await inspect();
 await p.evaluate(()=>goHome());A.equal(await p.locator('canvas').count(),0);await p.waitForTimeout(300);A.equal((await inspect()).state.time,before.state.time);await p.evaluate(()=>CardiorespiratoryStudy.open('respiratory',{resume:true}));await p.waitForSelector('[data-dynamic=true]');await p.waitForFunction(()=>CardiorespiratoryStudy.inspectBreathing()?.explorer.stage==='sacs');await p.waitForTimeout(100);const resumed=await inspect();A.equal(resumed.state.time,before.state.time);A.ok(Math.abs(resumed.model.seconds-1.23)<1e-12);A.equal(resumed.state.playing,false);A.equal(resumed.scene.explorer.segment,before.scene.explorer.segment);A.deepEqual(resumed.scene.camera,before.scene.camera);A.equal(resumed.scene.selected,before.scene.selected);A.equal(await p.locator('canvas').count(),1);
