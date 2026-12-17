@@ -114,7 +114,7 @@
   .slot-sel{flex:1 1 200px; min-width:150px; padding:9px 10px; background:var(--panel2); color:var(--ink); border:1px solid var(--line); border-radius:8px; font-size:14px}
   .slot-row.slot-ok .slot-sel{border-color:var(--greenbd); background:var(--greenbg)}
   .slot-row.slot-no .slot-sel{border-color:var(--redbd); background:var(--redbg)}
-  .slot-correct{flex:1 1 100%; font-size:12.5px; color:var(--greenbd); padding-left:42px}
+  .slot-correct{flex:1 1 100%; font-size:14px; color:#85241d; padding-left:42px}
   #checkBtn{margin-top:6px}
   .missed .slot-mini{display:flex; flex-wrap:wrap; gap:6px 14px; margin:6px 0}
   .missed .slot-mini span{font-size:13px}
@@ -9979,6 +9979,7 @@ function renderSlots(cur, ob){
     num.textContent = cur.kind==='label' ? cur.markers[i].n : (i+1);
     const line=document.createElement('span'); line.className='slot-line';
     const sel=document.createElement('select'); sel.className='slot-sel'; sel.dataset.key=i;
+    sel.setAttribute('aria-label',(cur.kind==='label'?'Diagram label ':'Step ')+num.textContent);
     const ph=document.createElement('option'); ph.value=''; ph.textContent='— select —'; sel.appendChild(ph);
     cur.options.forEach(o=>{ const op=document.createElement('option'); op.value=o; op.textContent=o; sel.appendChild(op); });
     row.appendChild(num); row.appendChild(line); row.appendChild(sel);
@@ -10002,7 +10003,12 @@ function gradeSlots(){
     sel.disabled=true;
     const row=sel.closest('.slot-row');
     row.classList.add(ok?'slot-ok':'slot-no');
-    if(!ok){ const c=document.createElement('span'); c.className='slot-correct'; c.textContent='✓ Correct: '+key[k]; row.appendChild(c); }
+    const c=document.createElement('span');
+    c.id='slot-feedback-'+k;
+    c.className=ok?'slot-success':'slot-correct';
+    c.textContent=ok?'✓ Correct':(val?'Incorrect. ':'Unanswered. ')+'Answer: '+key[k];
+    sel.setAttribute('aria-describedby',c.id);
+    row.appendChild(c);
   });
   s.answers[s.idx]={correct, picks};
   s.score += correct/cur.nslots;

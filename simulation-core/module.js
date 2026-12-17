@@ -247,12 +247,13 @@
     tools.classList.add('airway-displays');
     loading.textContent='Loading breathing anatomy…';
     column.prepend(loading);
-    column.append(tools);
     const caption=document.createElement('p');
     caption.className='airway-display-note';
     caption.textContent='The reference atlas is a separate, larger 3D download. The text route works without 3D.';
-    column.append(caption);
-    grid.append(group('Find a structure',[sidebar]));
+    const settings=document.createElement('div');
+    settings.className='airway-more';
+    settings.append(tools,caption,group('Find a structure',[sidebar]));
+    grid.append(settings);
     if(capno){
       capno.classList.add('airway-capnography');
       const title=capno.querySelector('h3');
@@ -260,7 +261,16 @@
       // A second set of transport controls belongs with the linked capnogram.
       // The primary model controls and this graph operate the same clock.
       clock.querySelector('h3').textContent='Step through the breath';
-      grid.append(clock,capno);
+      const breath=document.createElement('div');
+      breath.className='airway-breath';
+      // Phase buttons change the same live clock as the primary scrubber.
+      // Keep them by the graph, before the longer explanatory text.
+      const phases=capno.querySelector('[data-resp-phase]')?.closest('.sim-controls');
+      if(phases)title.after(phases);
+      breath.append(capno,clock);
+      grid.append(breath);
+      const scenario=capno.querySelector('[data-ventilation]')?.closest('label');
+      if(scenario)clock.querySelector('.sim-controls').after(scenario);
       const cues=capno.querySelector('[data-cue]')?.closest('.sim-controls');
       if(cues) {
         const description=cues.nextElementSibling;
@@ -268,7 +278,11 @@
         if(description?.tagName==='P')fallback.append(description);
       }
     }
-    if(math)grid.append(group('Calculate ventilation',[math]));
+    if(math){math.classList.add('airway-math');grid.append(math);}
+    column.classList.add('airway-model');
+    window.createStudyTools(grid,'Lung tools',[
+      ['anatomy','Anatomy'],['breath','Breath & CO₂'],['practice','Predict'],['more','More']
+    ]);
     const row=root.querySelector('.sim-head .sim-controls');
     row.prepend(row.querySelector('[data-home]'));
     const links=root.querySelector('.sim-tabs');

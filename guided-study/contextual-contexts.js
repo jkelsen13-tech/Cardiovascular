@@ -80,6 +80,16 @@
     if (s.flowTracing) return ['M02.08','M02.12',...(structures[s.selected] || [])];
     return structures[s.selected] || ['M02.01','M02.08','M03.01'];
   }
+  // Only list recordings that actually explain this lesson. In particular,
+  // positive-pressure ventilation is not cardiac filling or quiet inspiration.
+  const respiratoryLessons = {
+    'Three scales of anatomy':['M05.03','M05.04','M05.08'],
+    'Quiet spontaneous breathing':['M05.06','M05.07'],
+    'Ventilation, perfusion and diffusion':['M05.09','M05.08'],
+    'Capnography linked to the gas source':['M06.04'],
+    'Positive-pressure ventilation: separate schematic':[],
+    'Breathing arithmetic and practice':[]
+  };
   function lungs(s, stage) {
     const stages={
       smaller:['M05.03','M05.04'],bronchioles:['M05.03','M05.04'],terminal:['M05.04','M05.03'],
@@ -103,5 +113,5 @@
   function ecg(stage) {
     return ({p:['M08.02'],pr:['M08.02'],qrs:['M08.03'],st:['M08.04'],t:['M08.04'],u:['M08.04'],tp:['M08.05','M08.06']})[String(stage).toLowerCase()] || ['M08.02','M08.03','M08.04','M08.05','M08.01'];
   }
-  return {guide, structures, phases, heart, lungs, lead, ecg};
+  return {guide, structures, phases, heart, lungs, respiratoryLessons, lead, ecg};
 }));

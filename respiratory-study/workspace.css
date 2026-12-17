@@ -270,3 +270,41 @@ body:has(#cardiorespiratoryStudy[data-system=respiratory]:not(.hidden))>header {
   border:1px solid #4f7184;background:#152f43;font-size:.93em;border-radius:10px
 }
 #cardiorespiratoryStudy[data-system=respiratory] button[data-breath-stay] {color:var(--mint);border-color:#698e94}
+
+/* Keep the viewport mounted, including in illustrated mode. The two
+   transports continue to act on one clock, regardless of the open panel. */
+#cardiorespiratoryStudy .airway-workspace:not([data-study-panel=anatomy]) .airway-guide,
+#cardiorespiratoryStudy .airway-workspace:not([data-study-panel=anatomy]) .lung-sidebar>:not(.airway-reference),
+#cardiorespiratoryStudy .airway-workspace:not([data-study-panel=practice]) :is(.airway-reference,.airway-math),
+#cardiorespiratoryStudy .airway-workspace:not([data-study-panel=breath]) .airway-breath,
+#cardiorespiratoryStudy .airway-workspace:not([data-study-panel=more]) .airway-more {display:none}
+#cardiorespiratoryStudy .airway-workspace:not([data-study-panel=anatomy]) :is([data-organ-host][data-dynamic=true],.lung-paper) {
+  grid-template-columns:minmax(0,1fr);
+}
+#cardiorespiratoryStudy .airway-workspace .airway-breath {display:grid;gap:10px;min-width:0}
+#cardiorespiratoryStudy .airway-breath :is([data-course-breathing],.airway-capnography) {grid-column:1;position:static;margin:0;min-width:0}
+#cardiorespiratoryStudy .airway-workspace .sim-card {overflow-wrap:anywhere}
+#cardiorespiratoryStudy .airway-workspace .sim-card h3 {margin-top:0}
+#cardiorespiratoryStudy .airway-workspace .airway-displays {margin-top:0}
+#cardiorespiratoryStudy .airway-guide {display:flex;flex-direction:column}
+#cardiorespiratoryStudy .airway-guide .airway-tools {order:-1;margin:0 0 8px}
+@media(min-width:911px){
+  #cardiorespiratoryStudy[data-text-scale="1"] .airway-workspace:not([data-study-panel=anatomy]){
+    grid-template-columns:minmax(0,1fr) clamp(330px,36%,450px);
+  }
+  #cardiorespiratoryStudy[data-text-scale="1"] .airway-workspace:not([data-study-panel=anatomy]) .airway-model {
+    grid-column:1;position:sticky;top:8px;
+  }
+  #cardiorespiratoryStudy[data-text-scale="1"] .airway-workspace :is(.airway-breath,.airway-math,.airway-more) {grid-column:2}
+}
+@media(min-width:651px) and (max-width:910px){
+  #cardiorespiratoryStudy .airway-workspace .sim-breath-canvas {height:clamp(305px,34svh,400px)}
+  #cardiorespiratoryStudy[data-text-scale="1"] .airway-breath {grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+  #cardiorespiratoryStudy[data-text-scale="1"] .airway-breath [data-course-breathing] {grid-column:2}
+}
+@media(min-width:911px){
+  #cardiorespiratoryStudy .airway-workspace .sim-breath-canvas {height:clamp(275px,calc(100svh - 449px),550px)}
+  #cardiorespiratoryStudy .sim-breath-viewport:not(:fullscreen) .airway-graphics-controls {
+    position:static;justify-content:center;flex-wrap:wrap;padding:3px;
+  }
+}

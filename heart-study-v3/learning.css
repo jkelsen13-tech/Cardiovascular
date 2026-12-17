@@ -327,3 +327,33 @@ body.h3-active .wrap {max-width:1370px;padding:10px clamp(10px,1.6vw,20px) 28px}
 #heartV3Study.h3-learning.h3-text-large :is(.h3-detail-key,.h3-detail-key select,.h3-route-selects) {
   min-width:0;max-width:100%;
 }
+
+#heartV3Study.h3-learning .heart-dock {min-width:0}
+#heartV3Study.h3-learning .heart-dock .study-tools {margin-bottom:8px}
+#heartV3Study.h3-learning .heart-dock:not([data-study-panel=inspect])>.h3-live-panel,
+#heartV3Study.h3-learning .heart-dock:not([data-study-panel=readings])>.heart-readings,
+#heartV3Study.h3-learning .heart-dock:not([data-study-panel=practice])>.h3-practice,
+#heartV3Study.h3-learning .heart-dock:not([data-study-panel=more])>.heart-options {display:none}
+#heartV3Study.h3-learning .heart-dock :is(.heart-readings,.heart-options,.h3-practice) {
+  margin:0;padding:12px;background:var(--paper);border:1px solid var(--edge);
+  border-radius:12px;min-width:0;overflow-wrap:anywhere;
+}
+#heartV3Study.h3-learning .heart-options details {margin:0;border-bottom:1px solid var(--edge)}
+#heartV3Study.h3-learning .heart-dock :is(.h3-live-panel,.h3-practice) {gap:8px}
+#heartV3Study.h3-learning .heart-dock .h3-practice h3 {margin:0}
+#heartV3Study.h3-learning .heart-dock :is(.h3-toolbar,.h3-valve-views,.heart-support) {flex-wrap:wrap}
+#heartV3Study.h3-learning .heart-dock :is(select,textarea,input) {max-width:100%}
+#heartV3Study.h3-learning .heart-dock:has([data-study-tool][hidden]) .study-tools {grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:921px){
+  #heartV3Study.h3-learning .h3-stage {height:clamp(300px,calc(100svh - 448px),680px)}
+}
+@media(min-width:651px) and (max-width:920px){
+  #heartV3Study.h3-learning .h3-stage {height:clamp(315px,36svh,418px)}
+  #heartV3Study.h3-learning .h3-live-panel .h3-valve-cards {grid-template-columns:repeat(4,minmax(0,1fr))}
+  #heartV3Study.h3-learning .h3-live-panel .h3-live-valves {order:-1}
+}
+
+@media(min-width:380px) and (max-width:650px){
+  #heartV3Study.h3-learning:not(.h3-text-large) .h3-organ-column .heart-compare {grid-template-columns:repeat(4,minmax(0,1fr))}
+  #heartV3Study.h3-learning:not(.h3-text-large) .heart-compare button {font-size:.8em;padding-inline:2px;white-space:normal}
+}

@@ -197,3 +197,11 @@ body.guided-course-active .wrap{max-width:1240px;padding:10px 18px}
 
 #guidedCourse [data-seq-review-next]:hover:not(:disabled),#guidedCourse [data-seq-review-start]:hover:not(:disabled){background:#103b64;color:#fff;border-color:#103b64}
 #guidedCourse [data-seq-review-next]:active:not(:disabled),#guidedCourse [data-seq-review-start]:active:not(:disabled){background:#0b2f53;color:#fff;border-color:#0b2f53}
+/* The caption changes with the voice cue. Reserve its common phone height
+   so a second line of context doesn't move the controls. Let long or
+   enlarged text grow normally rather than clipping it. */
+@media(max-width:739px) {
+  #guidedCourse .sc-source-caption{min-height:7.5rem;overflow-anchor:none}
+  #guidedCourse .sc-source-caption [data-seq-source-status]{min-height:2.9em}
+  #guidedCourse .sc-source-caption:has([data-seq-cue]:not(:empty)){min-height:11.5rem}
+}

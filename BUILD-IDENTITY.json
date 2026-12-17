@@ -1,10 +1,10 @@
 {
   "schema": "cardiovascular-main-runtime-2",
   "scope": "Study menu, guided lesson links, airway cutaways, cardiac anatomy and a worked six-step EKG with optional listening prompts",
-  "sourceCandidate": "interactive lesson revision based on 7d75ff778c1375661387b53a9ab20527135fbe44",
-  "publicationParent": "7d75ff778c1375661387b53a9ab20527135fbe44",
+  "sourceCandidate": "Study Lab QA repairs based on 4a46d0306e9f4293872f807283478dd942e90ebf",
+  "publicationParent": "4a46d0306e9f4293872f807283478dd942e90ebf",
   "runtimeSnapshotAlgorithm": "sha256 of UTF-8 concatenation of sorted path + NUL + decimal bytes + NUL + lowercase sha256 + LF",
-  "runtimeSnapshotSHA256": "4f9c038c1b7bcae222012deb3b68abdcf5fd29fbba6d5634f907a12b0f83c305",
+  "runtimeSnapshotSHA256": "32782d2ab26ce2b964fd5bdfed1eace079f413d453f390f20eea9e05ebaea449",
   "sourceLessons": 84,
   "sourceImages": 911,
   "recordings": 120,
@@ -67,8 +67,8 @@
       "sha256": "cafa627b5a26fefe778b4f88db56546f914a3aedaccba370d5f29e966dd24f69"
     },
     "aspt/mock.js": {
-      "bytes": 10467,
-      "sha256": "0e802f1cf8babba7530be30cccf7728063c3d157c10577ef97087fb279a3cc2a"
+      "bytes": 10600,
+      "sha256": "b9e0f1ab4db0ee7b8685bf55a910165edcb92afb341996fe47ccde51f88c7e8c"
     },
     "aspt/scope-audit.json": {
       "bytes": 17933,
@@ -83,8 +83,8 @@
       "sha256": "8622b9a2bc8e66506d7579ba99e7957a002ab8e5c7a04b7c2cba29cde38838e0"
     },
     "cmt-quiz.html": {
-      "bytes": 519750,
-      "sha256": "b5299701e3709500fd8b4d894e38b07c0f029842b865431d1af23fc1b3135cb2"
+      "bytes": 519981,
+      "sha256": "efefeec8844941cfd5c0e7d3f23e79a14b40f21f220a15d6ee649b36f706e44c"
     },
     "ecg-study/RENDERING-UPSCALING-REVIEW.md": {
       "bytes": 5062,
@@ -115,12 +115,12 @@
       "sha256": "05efdfad8050bb6f3605f4b28350cff38cd3673ce06351c3dfdbcc15edccbefa"
     },
     "ecg-study/module.css": {
-      "bytes": 17730,
-      "sha256": "0d15137e536dac066f16b3cb03a93bf18cc183625738a237da7ae8eac6db97ad"
+      "bytes": 17766,
+      "sha256": "9f9a57a2d0f51bcab6fe43d6e172999f6fad3638e36d99f2091619117fd2ccf3"
     },
     "ecg-study/module.js": {
-      "bytes": 32569,
-      "sha256": "6ad74c026969a37e260a431de0596823ca85746d862fc1c8b6d8aa3cbcad2eef"
+      "bytes": 33031,
+      "sha256": "905cea580d7b3bb682cd4da19bab72fae65279efa800bb089ebb79ac9806fb86"
     },
     "ecg-study/vendor/THREE-LICENSE.txt": {
       "bytes": 1081,
@@ -1575,12 +1575,12 @@
       "sha256": "75753234972f7ac98f32f450359653497e16d48569566a288ec464fd3795c4d3"
     },
     "guided-study/contextual-contexts.js": {
-      "bytes": 6062,
-      "sha256": "27211df5abe7e9e7fb749d9b7c7da6d25bd6d4f5eb1f9269d8a84a5a0822905a"
+      "bytes": 6611,
+      "sha256": "8e49625843264dffcd0625c81cfefa17fab7398137a4273037e2b6dda3acbc9f"
     },
     "guided-study/contextual-player.js": {
-      "bytes": 21761,
-      "sha256": "cc8ee4805bcf620f458526d66641802d8565cf4af90fe725ef2121a991840d5c"
+      "bytes": 22243,
+      "sha256": "ae7a3783b5e0b554b9b476c0380d49eaef8d5a025b147f0c6ac2ba8d5df9c444"
     },
     "guided-study/contextual.css": {
       "bytes": 6539,
@@ -1679,8 +1679,8 @@
       "sha256": "d17c084d85102bf178b2b96ac08512582920263b3706321a777876a0330a5d1e"
     },
     "guided-study/sequential-player.js": {
-      "bytes": 85543,
-      "sha256": "9a865bacdd8611fff8e7f76b534bedcfd264d06d0776c35009da39a971a09f46"
+      "bytes": 87628,
+      "sha256": "2f510bb4ec1b59214a8de6f110b514c54067699d6dc7635630fcbc96503f369c"
     },
     "guided-study/sequential-practice.js": {
       "bytes": 119775,
@@ -1695,8 +1695,8 @@
       "sha256": "43745ca126f62f18fe2648e14f467c4dfd3dfea1ba2fa27bb797d8b903589584"
     },
     "guided-study/sequential.css": {
-      "bytes": 18511,
-      "sha256": "c3af7c3b4052a7d1a30ee29efa2af543363652f8cd93e2cb5b6dfed1457937d5"
+      "bytes": 18983,
+      "sha256": "f907dd3819cfa09039b67cf4c72df0be5cf7e56a45eb91db29036919147e0765"
     },
     "guided-study/session.js": {
       "bytes": 17052,
@@ -1887,8 +1887,8 @@
       "sha256": "e56b44f186786cfcb8dfc13c20256ead9b3973fa16556448e9e7c3bcaecd7f59"
     },
     "index.html": {
-      "bytes": 519750,
-      "sha256": "b5299701e3709500fd8b4d894e38b07c0f029842b865431d1af23fc1b3135cb2"
+      "bytes": 519981,
+      "sha256": "efefeec8844941cfd5c0e7d3f23e79a14b40f21f220a15d6ee649b36f706e44c"
     },
     "lead-placement/assets/ATTRIBUTION.md": {
       "bytes": 6064,
@@ -1919,16 +1919,16 @@
       "sha256": "2f84b5b0c03161c2531988983ac5932c1615014bda8c00161f824e22fe70d62d"
     },
     "lead-placement/module.css": {
-      "bytes": 20665,
-      "sha256": "21eb85e7cf059ef9d0839bb9edd1cade4120e68d22fe0b045539f7732dcbcc71"
+      "bytes": 20729,
+      "sha256": "50c4bc2399bcd3680851e8dc4caddece78bcc2a4fe1759a897050160c0734c42"
     },
     "lead-placement/module.js": {
-      "bytes": 43492,
-      "sha256": "7445007640329687010a6d76a57ea798e7220972a3a712aae6c6fe8b455a6fcf"
+      "bytes": 44965,
+      "sha256": "1ccf186eb443ff1926b46f68cd267674f861deb7ad56b16e9cabca7c24b9ed98"
     },
     "lead-placement/torso-3d.js": {
-      "bytes": 33277,
-      "sha256": "c88e8a00890427428fd7f4b39ad830f8820531af493c2b7ee9425f8da48c3f4e"
+      "bytes": 33472,
+      "sha256": "d75f10a1ae46014c141d12a2ec941f4a4f999991c21a9f82f03aff9cc5afbb31"
     },
     "private-course/page/1.png": {
       "bytes": 623125,
@@ -5687,8 +5687,8 @@
       "sha256": "7fe9e390c9041198bd590950181c9cf997647e04f3b242f110ec25a017eb0df4"
     },
     "simulation-core/module.js": {
-      "bytes": 68318,
-      "sha256": "1068ce8ac15fad247e2511c2e80854ee88fce6dcf764c9faf861abe5c9dff8af"
+      "bytes": 69134,
+      "sha256": "2458f9c8d3874673c579786de2a213037c8e44972d90d7f7f9404b4a98915aa2"
     },
     "simulation-core/progress.js": {
       "bytes": 2328,
@@ -5839,8 +5839,8 @@
       "sha256": "f008ec5108f3013dd3c4c964729fd6a601a71dfe3557de9653e6cb88dfc0e1b1"
     },
     "guided-study/sequential-review.js": {
-      "bytes": 3798,
-      "sha256": "46b02255bf5e65d91730a447a77abf4c12c3cb6a1fa838b3bec656e8d6bc45ce"
+      "bytes": 3863,
+      "sha256": "878dd4f49acd0c27aa7f4044c534c706faa659c15279467ad2504b68b5b3cda6"
     },
     "ecg/walkthrough.css": {
       "bytes": 9860,
@@ -5855,32 +5855,32 @@
       "sha256": "5835ce950d0bf50a744493b44c8efef526c65a85708b7b306bd3c850ee5b8322"
     },
     "heart-study-v3/learning.css": {
-      "bytes": 24938,
-      "sha256": "d9f6a154060b9062a510bb9032058d6cc16b744bc67d39f6c9f5dd2273cdf1d8"
+      "bytes": 26916,
+      "sha256": "7d02ab55dc4a7355546b5836ee59dd882032cefef2bc6c728646818279992609"
     },
     "heart-study-v3/learning.js": {
-      "bytes": 27499,
-      "sha256": "45285c049b69301b1404943a95cf7db43a1c1526e3a030ba1a58765d4846733e"
+      "bytes": 28399,
+      "sha256": "60dbba36b74f6cd192bd2b434ccd21b6c15ffe95ec487fe7d39272ee6e8c8e27"
     },
     "respiratory-study/diagram.js": {
       "bytes": 35976,
       "sha256": "ee9ffa4822d8a5c05b37f54e7f646b17ea60b7832dfec772e7bc662333dc7c5a"
     },
     "respiratory-study/workspace.css": {
-      "bytes": 23110,
-      "sha256": "8970a7cdd17e67c6cb9d58c481112db29ca1816fa9bf2474fad9a27f49f480ff"
+      "bytes": 25689,
+      "sha256": "4da9a639b0831580c64088d7e66e4ae12f7bd452d9604ce77c80c1b7c08a32a0"
     },
     "study/lesson-audio.js": {
       "bytes": 12619,
       "sha256": "c23d8de636b3ebf619222b44d7e2582e767b826bc4002ac97441b0d64401876b"
     },
     "study/study-lab.css": {
-      "bytes": 12255,
-      "sha256": "ed6a5e8fc3e1efdd89a20ed2a8c8cabb8c4fe58beafbf595a6bb98afc4543349"
+      "bytes": 13306,
+      "sha256": "7485ddfbcb9ab5ab8da12bf360b98b48129d2bb10ef62d3c5d4bcaf18e8e8cc9"
     },
     "study/study-lab.js": {
-      "bytes": 6457,
-      "sha256": "3cd601c6f91f954dd31d7410dfb874447faf737fba81ffb81fdd2c8dbf6aa9b4"
+      "bytes": 7258,
+      "sha256": "e216d42310529a62cae445d0c3f5667327c9dec60d65a7c0fed3388cf087c6e0"
     },
     "respiratory-study/assets/airway-support.js": {
       "bytes": 523010,

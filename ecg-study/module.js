@@ -366,6 +366,10 @@ const EcgStudy = (() => {
     </svg>`;
   }
 
+  function cardLabel(flipped, text) {
+    return `Flashcard. Showing ${flipped ? "back" : "front"}. ${flipped === state.reverse ? "Term" : "Definition"}: ${text} Activate to flip.`;
+  }
+
   function cardsPanel() {
     const vis = visibleCardIds();
     const card = currentCard();
@@ -382,12 +386,12 @@ const EcgStudy = (() => {
       </div>
       <div class="ecg-card-scene">
         <div class="ecg-card${state.flipped ? " is-flipped" : ""}" id="ecgFlashcard" tabindex="0" role="button"
-          aria-pressed="${state.flipped}" aria-label="Flashcard. ${state.flipped ? "Showing back" : "Showing front"}. Activate to flip.">
-          <div class="ecg-card-face ecg-card-front">
+          aria-pressed="${state.flipped}" aria-label="${escape(cardLabel(state.flipped, state.flipped ? back : front))}">
+          <div class="ecg-card-face ecg-card-front" aria-hidden="${state.flipped}">
             <div class="ecg-card-kicker">${state.reverse ? "Definition" : "Term"}</div>
             ${!state.reverse ? visual : ""}<div class="ecg-card-text" id="ecgCardFront">${escape(front)}</div>
           </div>
-          <div class="ecg-card-face ecg-card-back">
+          <div class="ecg-card-face ecg-card-back" aria-hidden="${!state.flipped}">
             <div class="ecg-card-kicker">${state.reverse ? "Term" : "Definition"}</div>
             ${state.reverse ? visual : ""}<div class="ecg-card-text" id="ecgCardBack">${escape(back)}</div>
           </div>
@@ -603,7 +607,10 @@ const EcgStudy = (() => {
     if (!el) return;
     el.classList.toggle("is-flipped", state.flipped);
     el.setAttribute("aria-pressed", String(state.flipped));
-    el.setAttribute("aria-label", `Flashcard. ${state.flipped ? "Showing back" : "Showing front"}. Activate to flip.`);
+    el.querySelector(".ecg-card-front").setAttribute("aria-hidden", String(state.flipped));
+    el.querySelector(".ecg-card-back").setAttribute("aria-hidden", String(!state.flipped));
+    const text = el.querySelector(state.flipped ? "#ecgCardBack" : "#ecgCardFront").textContent;
+    el.setAttribute("aria-label", cardLabel(state.flipped, text));
   }
   function moveCard(dir) {
     const vis = visibleCardIds();
